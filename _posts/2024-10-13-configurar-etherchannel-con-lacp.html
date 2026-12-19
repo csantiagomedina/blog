@@ -6,15 +6,15 @@ last_modified_at: 2026-12-19 00:00:00 -0400
 permalink: /2024/10/configurar-etherchannel-con-lacp.html
 description: "Cómo unir dos enlaces entre switches Cisco en un solo port-channel con LACP: requisitos, modos active y passive, troncal, balanceo de carga y errores comunes."
 labels: ["Redes"]
-image: "/assets/img/posts/configurar-etherchannel-con-lacp/topologia.png"
-thumb: "/assets/img/posts/configurar-etherchannel-con-lacp/topologia.png"
+image: "/assets/img/posts/configurar-etherchannel-con-lacp/laboratorio.jpg"
+thumb: "/assets/img/posts/configurar-etherchannel-con-lacp/laboratorio.jpg"
 snippet: "Si conectas dos switches con dos cables, Spanning Tree bloquea uno y lo dejas de usar. Con EtherChannel y LACP los dos enlaces trabajan como uno solo: sumas ancho de banda y, si uno se cae, el otro sigue pasando tráfico."
 ---
 {% raw %}
 <p>Si conectas dos switches con dos cables, Spanning Tree bloquea uno para evitar un bucle. Ese cable queda de adorno hasta que el otro se caiga. Con <b>EtherChannel</b> los dos enlaces se agrupan en una sola interfaz lógica, el <b>port-channel</b>: Spanning Tree lo ve como un solo enlace, el tráfico se reparte entre ambos y, si un cable falla, el otro sigue funcionando sin esperar a que STP converja.</p>
 <p><b>LACP</b> (IEEE 802.3ad, hoy 802.1AX) es el protocolo que negocia ese grupo entre los dos switches. Es estándar, así que funciona también entre Cisco y otras marcas.</p>
 
-<p><img alt="Topología del laboratorio de EtherChannel: SW1 y SW2 unidos por Gi0/1 y Gi0/2 en el port-channel 1 con LACP" loading="lazy" src="/assets/img/posts/configurar-etherchannel-con-lacp/topologia.png" width="1200" height="630"></p>
+<p><img alt="Laboratorio de EtherChannel con LACP: SW1 en mode active y SW2 en mode passive, unidos por Gi0/1 y Gi0/2 en el Port-channel 1, configurado como troncal 802.1Q" loading="lazy" src="/assets/img/posts/configurar-etherchannel-con-lacp/laboratorio.jpg" width="1344" height="756"></p>
 
 <h2>Requisitos antes de empezar</h2>
 <p>Todas las interfaces del grupo, en los dos switches, deben coincidir en:</p>

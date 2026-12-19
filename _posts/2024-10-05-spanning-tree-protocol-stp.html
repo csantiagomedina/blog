@@ -6,15 +6,15 @@ last_modified_at: 2026-12-19 00:00:00 -0400
 permalink: /2024/10/spanning-tree-protocol-stp.html
 description: "Qué problema resuelve Spanning Tree, cómo elige el puente raíz y qué puerto bloquea. Laboratorio con tres switches Cisco, Rapid PVST+, PortFast y BPDU Guard."
 labels: ["Redes"]
-image: "/assets/img/posts/spanning-tree-protocol-stp/topologia.png"
-thumb: "/assets/img/posts/spanning-tree-protocol-stp/topologia.png"
+image: "/assets/img/posts/spanning-tree-protocol-stp/laboratorio.jpg"
+thumb: "/assets/img/posts/spanning-tree-protocol-stp/laboratorio.jpg"
 snippet: "Conectar switches en triángulo te da redundancia, pero también un bucle que puede tumbar la red en segundos. Spanning Tree decide qué enlace apagar y lo vuelve a encender si el principal falla."
 ---
 {% raw %}
 <p>Si conectas tres switches en triángulo, ganas redundancia: si un cable falla, el tráfico tiene otro camino. Pero también creas un bucle. En capa 2 no hay TTL, así que un broadcast que entra al triángulo da vueltas para siempre, se multiplica y en segundos satura los enlaces y los CPU de los switches. Es lo que llamamos una tormenta de broadcast.</p>
 <p><b>Spanning Tree Protocol (STP)</b> evita eso. Los switches se ponen de acuerdo para bloquear los puertos justos que rompen el bucle, y si un enlace activo se cae, desbloquean el de respaldo.</p>
 
-<p><img alt="Topología del laboratorio de STP: SW1 raíz arriba, SW2 y SW3 abajo, con el puerto Gi0/2 de SW3 bloqueado" loading="lazy" src="/assets/img/posts/spanning-tree-protocol-stp/topologia.png" width="1200" height="630"></p>
+<p><img alt="Laboratorio de Spanning Tree con tres switches en Rapid PVST+, VLAN 10: SW1 es el puente raíz con prioridad 4096; SW2 con prioridad 8192 y SW3 con 32768 usan Gi0/1 como puerto raíz; el enlace SW2–SW3 queda con Gi0/2 de SW2 designado y Gi0/2 de SW3 alterno y bloqueado" loading="lazy" src="/assets/img/posts/spanning-tree-protocol-stp/laboratorio.jpg" width="1344" height="756"></p>
 
 <h2>Cómo decide STP qué bloquear</h2>
 <p>El proceso tiene tres pasos, y entenderlos te deja predecir el resultado antes de mirar el switch.</p>

@@ -6,15 +6,15 @@ last_modified_at: 2026-12-19 00:00:00 -0400
 permalink: /2024/10/configuracion-de-dhcp-snooping-switch.html
 description: "Cómo evitar que un servidor DHCP falso reparta direcciones en tu red. Laboratorio con un switch Cisco, puertos de confianza, límite de paquetes y verificación."
 labels: ["Redes"]
-image: "/assets/img/posts/configuracion-de-dhcp-snooping-switch/topologia.png"
-thumb: "/assets/img/posts/configuracion-de-dhcp-snooping-switch/topologia.png"
+image: "/assets/img/posts/configuracion-de-dhcp-snooping-switch/laboratorio.jpg"
+thumb: "/assets/img/posts/configuracion-de-dhcp-snooping-switch/laboratorio.jpg"
 snippet: "Un router de casa conectado por error a la red de la oficina basta para dejar a medio departamento sin acceso. DHCP Snooping hace que el switch solo acepte respuestas DHCP por los puertos que tú marcas como de confianza."
 ---
 {% raw %}
 <p>Un router de casa conectado por error en un puerto de la oficina basta para dejar a medio departamento sin red. Ese equipo empieza a repartir direcciones con su propia puerta de enlace, y los clientes que le contestan primero se quedan aislados. En el peor caso no es un error sino un ataque: alguien levanta un servidor DHCP para ponerse en medio del tráfico.</p>
 <p><b>DHCP Snooping</b> resuelve eso en el switch. Le dices por cuáles puertos puede llegar una respuesta de servidor DHCP, y todo lo demás lo descarta. En esta guía lo armamos en un laboratorio pequeño y lo comprobamos.</p>
 
-<p><img alt="Topología del laboratorio de DHCP Snooping: R1 como servidor DHCP en Gi0/1 de SW1, PC1 y PC2 en Gi0/2 y Gi0/3, y un servidor falso en Gi0/4" loading="lazy" src="/assets/img/posts/configuracion-de-dhcp-snooping-switch/topologia.png" width="1200" height="630"></p>
+<p><img alt="Laboratorio de DHCP Snooping en SW1, VLAN 10 192.168.10.0/24: R1, servidor DHCP legítimo 192.168.10.1, en Gi0/1 de confianza; PC1 en Gi0/2 y PC2 en Gi0/3 reciben IP legítima; el servidor DHCP falso en Gi0/4, no confiable, queda bloqueado" loading="lazy" src="/assets/img/posts/configuracion-de-dhcp-snooping-switch/laboratorio.jpg" width="1344" height="756"></p>
 
 <h2>Cómo funciona</h2>
 <p>DHCP usa cuatro mensajes: <b>Discover</b> y <b>Request</b> salen del cliente, <b>Offer</b> y <b>Ack</b> salen del servidor. DHCP Snooping divide los puertos del switch en dos grupos:</p>

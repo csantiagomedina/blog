@@ -674,3 +674,12 @@ body.demo-d .post-grid > .card .tag,body.demo-e .post-grid > .card .tag{display:
 #site-header .actions .icon-btn:hover,.cm-sims.open .sims-btn{color:var(--cyan)}
 #site-header .actions .icon-btn i{font-size:17px}
 .sims-btn .sico{width:20px;height:20px}
+/* Simuladores: se abre al pasar el mouse, con flechita (como el portafolio) */
+.sims-btn{gap:4px}
+.sims-btn .sims-car{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;opacity:.7;transition:transform .15s}
+.cm-sims.open .sims-car,.cm-sims:hover .sims-car{transform:rotate(180deg)}
+.cm-sims .sims-menu{top:100%;margin-top:0}
+.cm-sims .sims-menu::before{content:"";position:absolute;left:0;right:0;top:-10px;height:10px}
+.cm-sims:hover .sims-menu,.cm-sims:focus-within .sims-menu,.cm-sims.open .sims-menu{display:block}
+.cm-sims:hover .sims-btn{color:var(--cyan)}
+@media (max-width:760px){.sims-btn .sims-car{display:none}}

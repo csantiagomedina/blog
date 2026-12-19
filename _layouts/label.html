@@ -1,5 +1,6 @@
 ---
 layout: default
+body_class: index
 ---
 {%- assign lista = site.posts | where_exp: "p", "p.labels contains page.label" -%}
 <div class="container layout" id="content-wrapper">

@@ -1,1 +1,1 @@
-{%- assign m = include.d | date: "%-m" | plus: 0 -%}{%- assign meses = "enero,febrero,marzo,abril,mayo,junio,julio,agosto,septiembre,octubre,noviembre,diciembre" | split: "," -%}{{ include.d | date: "%-d" }} de {{ meses[m | minus: 1] }} de {{ include.d | date: "%Y" }}
+{%- assign mi = include.d | date: "%-m" | plus: 0 | minus: 1 -%}{%- assign meses = "enero,febrero,marzo,abril,mayo,junio,julio,agosto,septiembre,octubre,noviembre,diciembre" | split: "," -%}{{ include.d | date: "%-d" }} de {{ meses[mi] }} de {{ include.d | date: "%Y" }}

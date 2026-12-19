@@ -655,3 +655,17 @@ body.demo-d .post-grid > .card .tag,body.demo-e .post-grid > .card .tag{display:
 #site-nav .cm-more .cm-menu a{height:auto;padding:9px 12px;border:0;border-radius:7px}
 #site-nav .cm-more .cm-menu a:hover{background:rgba(var(--acc-rgb),.14)}
 @media (max-width:900px){#site-nav .cm-more>button span{display:none}}
+/* ===== Menu Simuladores (igual al del portafolio) ===== */
+.cm-sims{position:relative;display:flex}
+.sico{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sims-btn{display:inline-flex;align-items:center;justify-content:center}
+.cm-sims.open .sims-btn{color:var(--cyan);border-color:rgba(var(--acc-rgb),.4)}
+.cm-sims .sims-menu{position:absolute;right:0;top:calc(100% + 8px);min-width:240px;max-width:calc(100vw - 24px);padding:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 36px rgba(0,0,0,.28);display:none;z-index:60}
+.cm-sims.open .sims-menu{display:block}
+.sims-h{margin:2px 8px 6px;font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.sims-menu a{display:flex;align-items:center;gap:11px;padding:9px 12px;border-radius:8px;color:var(--text2);font-size:.9rem;text-decoration:none}
+.sims-menu a:hover,.sims-menu a:focus-visible{background:rgba(var(--acc-rgb),.12);color:var(--strong)}
+.sims-menu a .sico{width:20px;height:20px;stroke:var(--cyan);flex:none}
+.sims-menu a span{display:flex;flex-direction:column;line-height:1.25}
+.sims-menu a b{font-weight:600;color:var(--strong)}
+.sims-menu a small{font-size:.76rem;color:var(--muted)}

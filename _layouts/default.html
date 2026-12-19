@@ -25,7 +25,7 @@
   <link href="{{ site.baseurl }}/assets/css/main.css" rel="stylesheet">
   {% feed_meta %}
 </head>
-<body data-base="{{ site.baseurl }}" class="{{ page.body_class | default: 'static_page' }}{% if page.url == '/' %} home{% endif %} demo-b">
+<body data-base="{{ site.baseurl }}" class="{{ page.body_class | default: layout.body_class | default: 'static_page' }}{% if page.url == '/' %} home{% endif %} demo-b">
   <a class="cm-skip" href="#main-wrapper">Saltar al contenido</a>
   <div id="read-progress"></div>
   <header id="site-header">

@@ -1,33 +1,102 @@
 ---
 layout: post
-title: "VPN WireGuard con Docker-Compose"
+title: "VPN WireGuard con Docker Compose y wg-easy"
 date: 2024-10-16 21:49:00 -0400
 last_modified_at: 2026-12-19 00:00:00 -0400
 permalink: /2024/10/vpn-wireguard-con-docker-compose.html
-description: "Qué es WireGuard y Cómo Configurarlo con Docker-Compose En el mundo de las VPNs (Redes Privadas Virtuales), WireGuard ha surgido como una de las…"
+description: "Cómo montar una VPN WireGuard en casa con Docker Compose y wg-easy: cómo funciona WireGuard, el archivo compose, el reenvío del puerto UDP 51820, la creación de clientes y las reglas de seguridad para el panel."
 labels: ["Linux"]
 image: "/assets/img/posts/vpn-wireguard-con-docker-compose/laboratorio.jpg"
 thumb: "/assets/img/posts/vpn-wireguard-con-docker-compose/laboratorio.jpg"
-snippet: "Qué es WireGuard y Cómo Configurarlo con Docker-Compose En el mundo de las VPNs (Redes Privadas Virtuales), WireGuard ha surgido como una de las soluciones más eficientes y seguras. Si alguna vez has tenido la necesidad…"
+snippet: "Con un contenedor de wg-easy y un solo puerto UDP abierto en el router, tu laptop y tu teléfono entran a la red de la casa desde cualquier lugar, cifrados con WireGuard."
 ---
 {% raw %}
-<h1><div class="separator" style="text-align: center"><img alt="WireGuard con Docker Compose: una laptop y un teléfono con cliente WireGuard llegan por internet al router de la casa, que reenvía el puerto UDP 51820 al servidor con el contenedor wg-easy; la red VPN es 10.8.0.0/24 y el panel web está en el puerto 51821" loading="lazy" src="/assets/img/posts/vpn-wireguard-con-docker-compose/laboratorio.jpg" width="1344" height="756"></div><br/>Qué es WireGuard y Cómo Configurarlo con Docker-Compose</h1><p>En el mundo de las VPNs (Redes Privadas Virtuales), WireGuard ha surgido como una de las soluciones más eficientes y seguras. Si alguna vez has tenido la necesidad de proteger tu conexión a internet o conectarte de manera remota a otra red, es probable que hayas escuchado de WireGuard. En este artículo, te explicaré qué es WireGuard, sus ventajas, y cómo puedes configurarlo fácilmente usando Docker-Compose.</p><h2 style="text-align: left">¿Qué es WireGuard?</h2><p>WireGuard es un protocolo VPN moderno que destaca por su simplicidad, rendimiento y seguridad. Fue diseñado para ser más rápido y eficiente que otras soluciones como OpenVPN o IPSec. Algunas de sus principales características incluyen:</p><p>Simplicidad: WireGuard tiene un código base mucho más pequeño que otras VPN, lo que reduce la probabilidad de errores y problemas de seguridad.</p><p>Rendimiento: Gracias a su diseño minimalista, WireGuard puede ofrecer velocidades más altas con menor latencia.</p><p>Criptografía moderna: Utiliza técnicas criptográficas de última generación para garantizar la seguridad de las conexiones.</p><p>WireGuard ha ganado popularidad rápidamente debido a estas ventajas, y cada vez más usuarios lo están adoptando tanto para uso personal como para entornos corporativos.</p><h2>El laboratorio</h2>
+<p>WireGuard es la VPN que uso para entrar a la red de mi casa desde fuera. Es rápida, tiene poca configuración y, con <b>wg-easy</b>, se maneja desde un panel web donde creas un cliente y lo escaneas con el teléfono en un minuto.</p>
+
+<p><img alt="WireGuard con Docker Compose: una laptop y un teléfono con cliente WireGuard llegan por internet al router de la casa, que reenvía el puerto UDP 51820 al servidor con el contenedor wg-easy; la red VPN es 10.8.0.0/24 y el panel web está en el puerto 51821" loading="lazy" src="/assets/img/posts/vpn-wireguard-con-docker-compose/laboratorio.jpg" width="1344" height="756"></p>
+
+<h2>Cómo funciona WireGuard</h2>
 <ul>
-<li><b>Servidor de la casa:</b> corre Docker con el contenedor <b>wg-easy</b>, que trae WireGuard y un panel web para crear clientes.</li>
-<li><b>Red de la VPN:</b> 10.8.0.0/24. Cada cliente recibe una IP de ese rango.</li>
-<li><b>Puertos del contenedor:</b> 51820/UDP para el túnel de WireGuard y 51821/TCP para el panel web.</li>
-<li><b>Router:</b> reenvía el puerto UDP 51820 de internet hacia la IP del servidor.</li>
-<li><b>Clientes:</b> una laptop y un teléfono con la app de WireGuard, conectados desde fuera de casa.</li>
+<li><b>Llaves, no usuarios.</b> Cada equipo tiene un par de llaves, pública y privada. El servidor conoce la llave pública de cada cliente y viceversa. No hay contraseñas.</li>
+<li><b>Solo UDP.</b> Todo viaja por un puerto UDP, el 51820 por defecto.</li>
+<li><b>Silencioso.</b> Si un paquete no viene de una llave conocida, WireGuard no responde nada. En un escaneo, el puerto ni parece abierto.</li>
+<li><b>Criptografía fija y moderna.</b> Usa Curve25519 para el intercambio de llaves y ChaCha20-Poly1305 para cifrar. No hay que elegir algoritmos ni puede quedar uno débil por error.</li>
+<li><b>AllowedIPs.</b> Para cada vecino dice qué direcciones pueden venir por él y qué tráfico se manda por el túnel. Es a la vez la tabla de rutas y el filtro.</li>
 </ul>
+
+<h2>El laboratorio</h2>
+<ul>
+<li><b>Servidor de la casa:</b> un Raspberry Pi o cualquier Linux con Docker, con el contenedor <b>wg-easy</b>, que trae WireGuard y un panel web para crear clientes.</li>
+<li><b>Red de la VPN:</b> 10.8.0.0/24. Cada cliente recibe una IP de ese rango.</li>
+<li><b>Puertos del contenedor:</b> 51820/UDP para el túnel y 51821/TCP para el panel web.</li>
+<li><b>Router:</b> reenvía el puerto UDP 51820 de internet hacia la IP del servidor.</li>
+<li><b>Clientes:</b> una laptop y un teléfono con la app oficial de WireGuard.</li>
+</ul>
+
+<h2>Lo que necesitas</h2>
+<ul>
+<li>Un Raspberry Pi 4 (con 2 GB sobra) o cualquier equipo Linux encendido siempre. El que uso: <a href="https://amzn.to/3K7diXR">Raspberry Pi 4 Modelo B 2GB</a>.</li>
+<li>Una tarjeta microSD de 64 GB (<a href="https://amzn.to/3ynPiNz">la que uso</a>) y un lector USB (<a href="https://amzn.to/3wGN8bs">este</a>) para grabar el sistema.</li>
+<li>Acceso al router para reenviar un puerto.</li>
+<li>Tu IP pública, o un nombre de DNS dinámico si tu proveedor la cambia.</li>
+</ul>
+
+<h2>Paso 1: Docker</h2>
+<pre>curl -fsSL https://get.docker.com | sh
+sudo usermod -aG docker $USER</pre>
+<p>Cierra la sesión y vuelve a entrar para que el grupo tome efecto. Comprueba con <code>docker compose version</code>.</p>
+
+<h2>Paso 2: el archivo compose</h2>
+<p>Crea una carpeta, por ejemplo <code>~/wg-easy</code>, y dentro un <code>docker-compose.yml</code> con esta base:</p>
+<pre>services:
+  wg-easy:
+    image: ghcr.io/wg-easy/wg-easy:15
+    container_name: wg-easy
+    restart: unless-stopped
+    ports:
+      - "51820:51820/udp"
+      - "51821:51821/tcp"
+    volumes:
+      - ./data:/etc/wireguard
+      - /lib/modules:/lib/modules:ro
+    cap_add:
+      - NET_ADMIN
+      - SYS_MODULE
+    sysctls:
+      - net.ipv4.ip_forward=1
+      - net.ipv4.conf.all.src_valid_mark=1</pre>
+<pre>docker compose up -d
+docker compose logs -f</pre>
+<p><code>NET_ADMIN</code> deja al contenedor crear la interfaz de WireGuard, e <code>ip_forward</code> le permite enrutar el tráfico de los clientes hacia la red de la casa. La carpeta <code>data</code> guarda las llaves y los clientes: respáldala.</p>
+<p><b>Ojo con la versión.</b> En wg-easy 15 la configuración inicial se hace en un asistente del panel web: ahí creas el usuario administrador y pones tu IP pública o dominio. En la 14 eso iba en variables de entorno. Si entras al panel por HTTP en tu red local, la versión 15 pide agregar la variable <code>INSECURE=true</code>. Revisa la documentación de la versión que instales, porque estas opciones cambian.</p>
+
+<h2>Paso 3: el router</h2>
+<p>En el router, crea un reenvío de puerto: <b>UDP 51820</b> de internet hacia la IP fija del servidor, puerto 51820. Solo ese. El panel no se reenvía.</p>
+
+<h2>Paso 4: los clientes</h2>
+<ol>
+<li>Entra al panel desde la red de la casa: <code>http://IP-del-servidor:51821</code>.</li>
+<li>Crea un cliente por equipo: "laptop", "telefono".</li>
+<li>En el teléfono, abre la app de WireGuard y escanea el código QR. En la laptop, descarga el archivo <code>.conf</code> e impórtalo.</li>
+<li>Prueba desde datos móviles, no desde el wifi de la casa, para estar seguro de que entras desde fuera.</li>
+</ol>
+<p>Si quieres que los clientes usen tu Pi-hole como DNS, ponlo en la configuración de DNS de wg-easy. Lo explico en <a href="/2024/10/pihole-unbounddns-y-wireguard-vpn.html">Pi-hole, Unbound y WireGuard</a>.</p>
 
 <h2>Puertos y seguridad</h2>
 <ul>
-<li><b>Abre solo 51820/UDP.</b> Es el único puerto que necesita llegar desde internet. WireGuard no responde a quien no tenga una llave válida, así que el puerto ni siquiera parece abierto en un escaneo.</li>
+<li><b>Abre solo 51820/UDP.</b> Es el único puerto que necesita llegar desde internet.</li>
 <li><b>No expongas el panel 51821.</b> No lo reenvíes en el router. Úsalo solo desde la red local o ya conectado por la VPN, y ponle una contraseña fuerte.</li>
-<li><b>Un perfil por equipo.</b> Crea un cliente para la laptop y otro para el teléfono. Si pierdes uno, lo borras en el panel sin tocar el otro.</li>
-<li><b>IP pública que cambia.</b> Si tu proveedor te cambia la IP, usa un nombre de DNS dinámico como dirección del servidor en la configuración de los clientes.</li>
+<li><b>Un perfil por equipo.</b> Si pierdes el teléfono, borras su cliente en el panel sin tocar los demás.</li>
+<li><b>Mantén el contenedor al día.</b> <code>docker compose pull</code> y <code>docker compose up -d</code> cada cierto tiempo.</li>
 </ul>
-<p>El archivo de Docker Compose que uso está en el repositorio de GitHub enlazado abajo. Revisa la documentación de wg-easy de la versión que instales, porque sus variables de configuración han cambiado entre versiones.</p>
 
-<h2 style="text-align: left">Enlace a GitHub: <a href="https://github.com/TecnologyCASM/WG-Easy_VPN/blob/main/README.md">WG-Easy_VPN</a></h2><h2 style="text-align: left">Prerequisitos:</h2><p style="text-align: left">Raspberry Pi 4 Modelo B 2GB. https://amzn.to/3K7diXR</p><p style="text-align: left">64GB tarjeta MicroSD. https://amzn.to/3ynPiNz</p><p style="text-align: left">Lector de tarjetas SD USB. https://amzn.to/3wGN8bs</p><p style="text-align: left">Nota: Dicho esto, este proceso debería funcionar en cualquier Raspberry Pi.</p>
+<h2>Errores comunes</h2>
+<ul>
+<li><b>Conecta pero no hay tráfico.</b> En la app, "último handshake" vacío significa que los paquetes no llegan: revisa el reenvío del puerto y la IP pública o dominio configurado.</li>
+<li><b>CGNAT.</b> Si la IP WAN de tu router empieza por 100.64 a 100.127, tu proveedor te tiene detrás de CGNAT y ningún reenvío de puertos funcionará. Pide una IP pública.</li>
+<li><b>La red de la casa choca con la del lugar donde estás.</b> Si tu casa usa 192.168.1.0/24 y el hotel también, el tráfico se confunde. Usar una red menos común en casa lo evita.</li>
+</ul>
+
+<p>Mi archivo compose y notas están en el repositorio <a href="https://github.com/TecnologyCASM/WG-Easy_VPN/blob/main/README.md">WG-Easy_VPN</a>.</p>
+<p>Más laboratorios de redes, Linux y virtualización en el canal <a href="https://www.youtube.com/@casmitpro">CASMITPro</a>.</p>
 {% endraw %}

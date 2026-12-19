@@ -1,15 +1,102 @@
 ---
 layout: post
-title: "Guía para la Administración de Cisco Nexus: Conceptos y Buenas Prácticas"
+title: "Administrar switches Cisco Nexus con NX-OS: primeros pasos y buenas prácticas"
 date: 2024-10-17 19:44:00 -0400
 last_modified_at: 2026-12-19 00:00:00 -0400
 permalink: /2024/10/guia-para-la-administracion-de-cisco.html
-description: "# Guía para la Administración de Cisco Nexus: Conceptos y Buenas Prácticas La **administración de Cisco Nexus** es un aspecto esencial para cualquier…"
+description: "Qué cambia al pasar de IOS a NX-OS, cómo dejar listo un Nexus (mgmt0 y VRF management, usuarios, NTP, logging), cómo usar checkpoints y rollback antes de cada cambio, y cómo actualizar NX-OS sin sorpresas."
 labels: ["Redes"]
 image: "/assets/img/posts/guia-para-la-administracion-de-cisco/portada.png"
 thumb: "/assets/img/posts/guia-para-la-administracion-de-cisco/portada.png"
-snippet: "# Guía para la Administración de Cisco Nexus: Conceptos y Buenas Prácticas La **administración de Cisco Nexus** es un aspecto esencial para cualquier organización que busque un rendimiento óptimo en sus redes. Los…"
+snippet: "NX-OS se parece a IOS, pero no es igual: las funciones se activan con feature, la gestión vive en su propio VRF y tienes checkpoints para volver atrás en segundos. Esto es lo que hago primero en cada Nexus."
 ---
 {% raw %}
-<h1># Guía para la Administración de Cisco Nexus: Conceptos y Buenas Prácticas</h1><p>La **administración de Cisco Nexus** es un aspecto esencial para cualquier organización que busque un rendimiento óptimo en sus redes. Los switches Cisco Nexus son conocidos por su capacidad para gestionar redes de alto rendimiento y son una solución popular en entornos de centros de datos. En este artículo, exploraremos los conceptos clave, las mejores prácticas y algunos consejos esenciales para administradores que trabajan con esta tecnología.</p><h3 style="text-align: left">## ¿Qué es Cisco Nexus?</h3><p>Cisco Nexus es una línea de switches diseñada para centros de datos y redes de gran escala. Lo que diferencia a los switches Nexus de otros en el mercado es su **alta capacidad de conmutación**, **baja latencia** y **compatibilidad con tecnologías avanzadas** como **virtualización de red** y **multicast**.</p><p>Algunos de los modelos más utilizados incluyen el **Cisco Nexus 7000**, **9000**, y **5000**, cada uno adaptado para diferentes necesidades de capacidad y rendimiento.</p><h2 style="text-align: left">## Componentes Clave de Cisco Nexus</h2><p>Para entender cómo administrar un entorno de Nexus de manera efectiva, es esencial familiarizarse con algunos de sus componentes clave:</p><h3 style="text-align: left">### 1. **NX-OS**:</h3><p>   El sistema operativo de los switches Cisco Nexus es NX-OS, un sistema basado en Linux que ofrece estabilidad y escalabilidad. Con un diseño modular, permite a los administradores activar y desactivar servicios según las necesidades específicas.</p><h3 style="text-align: left">### 2. **VDCs (Virtual Device Contexts)**:</h3><p>   Los VDCs permiten particionar físicamente un solo switch Nexus en múltiples switches lógicos. Esto permite una mayor flexibilidad y aislamiento en entornos multicliente o en infraestructuras muy segmentadas.</p><h3 style="text-align: left">### 3. **FabricPath**:</h3><p>   FabricPath es una extensión del protocolo Ethernet diseñado para entornos de centros de datos grandes y complejos. Facilita la escalabilidad y simplifica la administración de grandes redes.</p><h3 style="text-align: left">### 4. **FEX (Fabric Extender)**:</h3><p>   Los **Fabric Extenders** son dispositivos que se conectan a un switch Nexus principal y amplían la capacidad de puerto sin agregar complejidad en la administración, ya que siguen siendo administrados desde el switch principal.</p><p><br/></p><h2 style="text-align: left">## Buenas Prácticas para la Administración de Cisco Nexus</h2><h3 style="text-align: left">### 1. **Automatización con NX-API**</h3><p>   Cisco Nexus ofrece una API conocida como **NX-API** que permite a los administradores automatizar tareas rutinarias mediante scripts. Esto mejora la eficiencia y reduce errores humanos. Se recomienda configurar scripts para tareas como la gestión de VLANs, actualizaciones de software y monitoreo de dispositivos.</p><h3 style="text-align: left">### 2. **Monitorización Activa**</h3><p>   Utilizar herramientas de monitoreo es esencial para mantener un control riguroso del rendimiento y la salud de los switches. Cisco Nexus es compatible con varios sistemas de monitoreo como **SolarWinds**, **Nagios**, y **Cisco Prime**, que ofrecen informes detallados de métricas clave como el uso de CPU, memoria y tráfico de red.</p><h3 style="text-align: left">### 3. **Implementación de VDCs**</h3><p>   Si tu infraestructura es lo suficientemente grande, utiliza **VDCs** para segmentar diferentes áreas de tu red. Esto permite que los recursos sean compartidos de manera eficiente y, al mismo tiempo, se mantenga un alto nivel de seguridad y aislamiento.</p><h3 style="text-align: left">### 4. **Mantenimiento Regular y Actualizaciones**</h3><p>   Mantener el NX-OS actualizado es vital. Las actualizaciones frecuentes aseguran que estás utilizando las últimas características y protecciones de seguridad. Además, es importante programar ventanas de mantenimiento para garantizar que cualquier actualización se implemente sin afectar el rendimiento de la red.</p><h3 style="text-align: left">### 5. **Seguridad**</h3><p>   Configurar controles de acceso estrictos es imprescindible. Utiliza autenticación basada en roles (**RBAC**) para limitar quién puede acceder y modificar configuraciones críticas. También, asegúrate de que todas las conexiones administrativas estén cifradas usando protocolos como **SSH**.</p><p><br/></p><h2 style="text-align: left"><div class="separator" style="text-align: center"><img alt="Conceptos clave de la administración de Cisco Nexus" loading="lazy" src="/assets/img/posts/guia-para-la-administracion-de-cisco/portada.png" width="1200" height="630"></div><br/>## Desafíos Comunes en la Administración de Cisco Nexus</h2><p>Uno de los desafíos más comunes es **gestionar múltiples switches Nexus** en grandes redes. Aquí es donde la automatización y la segmentación mediante **VDCs** y **FEXs** son herramientas útiles. Otro desafío es la **curva de aprendizaje** del NX-OS y sus características avanzadas. Sin embargo, una vez dominadas, las capacidades de Nexus brindan un entorno robusto y flexible.</p><h3 style="text-align: left">## Conclusión</h3><p>La administración de Cisco Nexus puede parecer desafiante al principio, pero con una comprensión sólida de sus componentes clave y buenas prácticas, es posible gestionar redes grandes y complejas de manera eficiente. La automatización, la segmentación mediante VDCs, el mantenimiento regular y la seguridad sólida son aspectos esenciales para cualquier administrador de redes que trabaje con esta tecnología.</p><p>Si estás empezando, enfócate en aprender el **NX-OS** y los componentes clave mencionados en este artículo. Con el tiempo, podrás aprovechar al máximo todas las funcionalidades que ofrece Cisco Nexus para la optimización y escalabilidad de tu red.</p><div class="separator" style="text-align: center"><iframe allowfullscreen="" class="BLOG_video_class" height="333" loading="lazy" src="https://www.youtube.com/embed/lADK3STwwAM" width="481" youtube-src-id="lADK3STwwAM"></iframe></div><br/><p><br/></p>
+<p>Los switches <b>Cisco Nexus</b> son los de datacenter: Nexus 9000 en la mayoría de las redes nuevas, y 5000 o 7000 en las que tienen unos años. Su sistema es <b>NX-OS</b>. Si vienes de IOS, el 80 % de los comandos te van a sonar, pero hay diferencias que conviene conocer antes de tocar un equipo en producción.</p>
+
+<p><img alt="Resumen de la administración de Cisco Nexus: NX-OS, VDC, automatización y mantenimiento" loading="lazy" src="/assets/img/posts/guia-para-la-administracion-de-cisco/portada.png" width="1200" height="630"></p>
+
+<h2>Lo que cambia frente a IOS</h2>
+<ul>
+<li><b>Las funciones se activan con <code>feature</code>.</b> OSPF, LACP, vPC, interfaces VLAN y casi todo lo demás vienen apagados. Si un comando "no existe", lo primero es revisar <code>show feature</code>.</li>
+<li><b>La gestión vive en su propio VRF.</b> El puerto <code>mgmt0</code> está en el VRF <code>management</code>, separado de la tabla de datos. Por eso muchos comandos de gestión llevan <code>vrf management</code> o <code>use-vrf management</code>.</li>
+<li><b>Los puertos se llaman Ethernet.</b> Sin importar la velocidad: <code>Ethernet1/1</code>, o <code>eth1/1</code> abreviado.</li>
+<li><b>Las IP se escriben con prefijo.</b> <code>ip address 10.0.0.1/24</code> en vez de la máscara completa.</li>
+<li><b>Checkpoints y rollback.</b> Puedes guardar una foto de la configuración y volver a ella en segundos, sin reiniciar.</li>
+</ul>
+
+<h2>El ejemplo</h2>
+<p>Uso un Nexus 9000 llamado N9K-1, con <code>mgmt0</code> en 10.0.0.1/24 y puerta de enlace de gestión 10.0.0.254. Es el mismo equipo del laboratorio de <a href="/2024/10/vpc-virtual-port-channel-en-nx-os.html">vPC en Cisco Nexus</a>. Las IP de NTP y del servidor de logs (10.0.0.100 y 10.0.0.200) son de ejemplo.</p>
+
+<h2>Paso 1: la gestión por mgmt0</h2>
+<pre>N9K-1(config)# hostname N9K-1
+N9K-1(config)# interface mgmt0
+N9K-1(config-if)# ip address 10.0.0.1/24
+N9K-1(config-if)# exit
+N9K-1(config)# vrf context management
+N9K-1(config-vrf)# ip route 0.0.0.0/0 10.0.0.254
+N9K-1(config-vrf)# exit
+N9K-1# ping 10.0.0.254 vrf management</pre>
+<p>La ruta por defecto va dentro del VRF de gestión, no en la tabla global. Si haces <code>ping</code> sin <code>vrf management</code>, el Nexus busca en la tabla de datos y falla aunque todo esté bien.</p>
+
+<h2>Paso 2: usuarios y roles</h2>
+<pre>N9K-1(config)# username admin password TuClaveLarga role network-admin
+N9K-1(config)# username noc password OtraClaveLarga role network-operator</pre>
+<p><code>network-admin</code> puede cambiar todo; <code>network-operator</code> solo puede ver. Dale al equipo de monitoreo el rol de solo lectura. En producción lo ideal es autenticar contra TACACS+ o RADIUS y dejar un usuario local solo para emergencias.</p>
+<p>SSH viene activo por defecto. Revisa con <code>show feature | include ssh</code> y apaga Telnet si alguien lo encendió: <code>no feature telnet</code>.</p>
+
+<h2>Paso 3: hora y logs</h2>
+<pre>N9K-1(config)# clock timezone AST -4 0
+N9K-1(config)# ntp server 10.0.0.100 use-vrf management
+N9K-1(config)# logging server 10.0.0.200 6 use-vrf management
+N9K-1(config)# logging timestamp milliseconds</pre>
+<p>Sin hora correcta, los logs de dos equipos no se pueden comparar y una falla se vuelve un rompecabezas. El 6 del comando de logging es el nivel: informativo y más grave. Verifica con <code>show ntp peer-status</code> y <code>show logging server</code>.</p>
+
+<h2>Paso 4: checkpoint antes de cada cambio</h2>
+<p>Este es el hábito que más problemas me ha ahorrado:</p>
+<pre>N9K-1# checkpoint ANTES-CAMBIO
+N9K-1# configure terminal
+N9K-1(config)# ... (tu cambio)
+N9K-1(config)# end
+N9K-1# show diff rollback-patch checkpoint ANTES-CAMBIO running-config</pre>
+<p>El último comando te muestra exactamente qué cambió. Si algo salió mal:</p>
+<pre>N9K-1# rollback running-config checkpoint ANTES-CAMBIO</pre>
+<p>El Nexus vuelve a la configuración guardada sin reiniciar. Con <code>show checkpoint summary</code> ves los que tienes. Cuando el cambio esté probado, guarda con <code>copy running-config startup-config</code>.</p>
+
+<h2>Paso 5: monitoreo básico</h2>
+<pre>N9K-1# show interface brief
+N9K-1# show interface ethernet1/1 counters errors
+N9K-1# show system resources
+N9K-1# show logging logfile | last 50
+N9K-1# show environment</pre>
+<p>Con esos cinco comandos revisas puertos, errores, CPU y memoria, los últimos eventos y fuentes y ventiladores. Para monitoreo continuo, usa SNMPv3 o telemetría hacia tu sistema de monitoreo, siempre por el VRF de gestión.</p>
+
+<h2>Paso 6: actualizar NX-OS</h2>
+<p>Antes de actualizar, NX-OS te dice qué va a pasar:</p>
+<pre>N9K-1# show install all impact nxos bootflash:nxos-imagen.bin
+N9K-1# install all nxos bootflash:nxos-imagen.bin</pre>
+<p>El primer comando indica si la actualización reinicia el equipo o si puede hacerse sin corte. El nombre del archivo depende de la versión que descargues. Antes de empezar: lee las notas de la versión, revisa la ruta de actualización recomendada por Cisco, guarda la configuración y haz un checkpoint. En una pareja vPC, actualiza un Nexus a la vez.</p>
+
+<h2>Automatización</h2>
+<p>NX-OS trae una API llamada <b>NX-API</b>, que acepta comandos por HTTPS y responde en JSON:</p>
+<pre>N9K-1(config)# feature nxapi</pre>
+<p>Con eso puedes sacar inventarios, revisar configuraciones o aplicar cambios repetitivos desde Python o Ansible, en vez de entrar equipo por equipo. Limita el acceso a la API a la red de gestión, igual que SSH.</p>
+
+<h2>Tecnologías que vas a encontrar</h2>
+<ul>
+<li><b>vPC:</b> dos Nexus que se presentan como uno hacia abajo. Lo explico en <a href="/2024/10/vpc-virtual-port-channel-en-nx-os.html">vPC en Cisco Nexus</a>.</li>
+<li><b>VXLAN con EVPN:</b> la base de los datacenter spine-leaf con Nexus 9000. Lo explico en la <a href="/2024/10/xvlan-una-guia-completa.html">guía de VXLAN</a>.</li>
+<li><b>FEX (Fabric Extender):</b> extensores de puertos que se administran desde el Nexus padre. Muy comunes en redes con Nexus 5000.</li>
+<li><b>VDC y FabricPath:</b> propios de los Nexus 7000. VDC divide un chasis en switches lógicos. FabricPath ya está en desuso; en diseños nuevos se usa VXLAN.</li>
+</ul>
+
+<h2>Errores comunes</h2>
+<ul>
+<li><b>Ping de gestión sin el VRF.</b> Falla aunque todo esté bien. Usa <code>vrf management</code>.</li>
+<li><b>Configurar sin la feature.</b> El comando no aparece. Revisa <code>show feature</code>.</li>
+<li><b>Cambiar sin checkpoint.</b> Cuesta 2 segundos y te puede ahorrar una noche.</li>
+<li><b>Actualizar los dos vPC a la vez.</b> Te quedas sin la redundancia que justificaba tener dos.</li>
+</ul>
+
+<p><iframe allowfullscreen="" height="333" loading="lazy" src="https://www.youtube.com/embed/lADK3STwwAM" style="width:100%;max-width:600px" title="Video de CASMITPro sobre Cisco Nexus"></iframe></p>
+<p>Más laboratorios de redes, Linux y virtualización en el canal <a href="https://www.youtube.com/@casmitpro">CASMITPro</a>.</p>
 {% endraw %}

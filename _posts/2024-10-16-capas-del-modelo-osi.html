@@ -1,15 +1,72 @@
 ---
 layout: post
-title: "Capas del modelo OSI"
+title: "El modelo OSI explicado con un ejemplo real, capa por capa"
 date: 2024-10-16 21:40:00 -0400
 last_modified_at: 2026-12-19 00:00:00 -0400
 permalink: /2024/10/capas-del-modelo-osi.html
-description: "El modelo de interconexión de sistemas abiertos (OSI) sirve como marco fundamental para comprender y diseñar redes informáticas. Desarrollado por la…"
+description: "Las 7 capas del modelo OSI con su unidad de datos, protocolos y equipos, el recorrido de una visita a una página web por cada capa, la comparación con TCP/IP y cómo usar el modelo para diagnosticar fallas."
 labels: ["Redes"]
 image: "/assets/img/posts/capas-del-modelo-osi/capas.png"
 thumb: "/assets/img/posts/capas-del-modelo-osi/capas.png"
-snippet: "El modelo de interconexión de sistemas abiertos (OSI) sirve como marco fundamental para comprender y diseñar redes informáticas. Desarrollado por la Organización Internacional de Normalización (ISO), el modelo OSI…"
+snippet: "El modelo OSI divide la comunicación en 7 capas. No es teoría de examen: es la forma más rápida de saber dónde está una falla. Aquí lo recorro con una visita a una página web."
 ---
 {% raw %}
-<div class="separator" style="text-align: justify">El modelo de interconexión de sistemas abiertos (OSI) sirve como marco fundamental para comprender y diseñar redes informáticas. Desarrollado por la Organización Internacional de Normalización (ISO), el modelo OSI divide la comunicación de red en siete capas distintas, cada una con su propio conjunto de responsabilidades. En este artículo, exploraremos el modelo OSI capa por capa para desentrañar sus complejidades y obtener una comprensión integral de cómo se transmiten los datos en las redes de datos.</div><div class="separator" style="text-align: justify"><br/></div><div class="separator" style="text-align: justify"><img alt="Las 7 capas del modelo OSI con protocolos de ejemplo y su PDU" loading="lazy" src="/assets/img/posts/capas-del-modelo-osi/capas.png" width="1200" height="630"></div><h1>Capas del modelo OSI</h1><h3 style="text-align: justify">1: Capa Física</h3><div style="text-align: justify">La capa física, como su nombre indica, representa el hardware real y los medios de transmisión físicos involucrados en la transferencia de datos. Esto incluye cables, conectores, conmutadores y tarjetas de interfaz de red. En esta capa, la atención se centra en la transmisión y recepción de bits de datos sin procesar a través de un medio físico, lo que garantiza una comunicación confiable y sin errores.</div><div style="text-align: justify"><br/></div><h3 style="text-align: justify">2: Capa de enlace de datos</h3><div style="text-align: justify">La capa de enlace de datos es responsable de enmarcar los bits sin procesar en tramas y direccionarlos, detectar errores y controlar el flujo. Se divide en dos subcapas: Control de enlace lógico (LLC) y Control de acceso a medios (MAC). La subcapa MAC se ocupa del direccionamiento de hardware (direcciones MAC), mientras que la subcapa LLC gestiona el encuadre y la verificación de errores.</div><div style="text-align: justify"><br/></div><h3 style="text-align: justify">3: Capa de red</h3><div style="text-align: justify">La capa de red se ocupa del direccionamiento lógico, el enrutamiento y el reenvío de paquetes entre diferentes redes. El Protocolo de Internet (IP) opera en esta capa, lo que permite que los dispositivos se comuniquen a través de diferentes subredes. Los routers y los switches más avanzados operan en la capa de red y toman decisiones basadas en información de direccionamiento lógico.</div><div style="text-align: justify"><br/></div><h3 style="text-align: justify">4: Capa de transporte</h3><div style="text-align: justify">La capa de transporte garantiza la comunicación de un extremo a otro, proporcionando una transferencia de datos confiable y sin errores. Dos protocolos de capa de transporte comunes son el Protocolo de control de transmisión (TCP), que ofrece una comunicación confiable y orientada a la conexión, y el Protocolo de datagramas de usuario (UDP), que proporciona una comunicación más rápida y sin conexión.</div><div style="text-align: justify"><br/></div><h3 style="text-align: justify">5: Capa de sesión</h3><div style="text-align: justify">La capa de sesión establece, mantiene y finaliza sesiones de comunicación entre aplicaciones. Gestiona el control del diálogo, permitiendo que las aplicaciones se sincronicen e intercambien datos sin problemas. En esta capa se manejan funciones como el establecimiento de sesión, el intercambio de datos y la finalización de la sesión.</div><div style="text-align: justify"><br/></div><h3 style="text-align: justify">6: Capa de presentación</h3><div style="text-align: justify">La capa de presentación es responsable de la traducción, el cifrado y la compresión de datos, lo que garantiza que los datos enviados por la capa de aplicación de un sistema sean legibles por la capa de aplicación de otro. Se ocupa de cuestiones de sintaxis y semántica, haciendo que los formatos de datos sean compatibles entre diferentes sistemas.</div><div style="text-align: justify"><br/></div><h3 style="text-align: justify">7: Capa de aplicación</h3><div style="text-align: justify">Se centra en el desarrollo de estrategias para responder y recuperarse de incidentes de ciberseguridad.</div><div style="text-align: justify"><br/></div><div style="text-align: justify">Incluye la detección, contención, erradicación y recuperación de incidentes, así como las lecciones aprendidas para la prevención futura.</div><div style="text-align: justify"><br/></div><div style="text-align: justify">Esta capa es esencial en los sistemas de ciberseguridad.</div><div style="text-align: justify"><br/></div><h4>Comprender la interacción</h4><div style="text-align: justify">Es fundamental tener en cuenta que el modelo OSI es un marco conceptual y los protocolos de red del mundo real no se adhieren estrictamente a sus siete capas. En cambio, a menudo combinan funcionalidades en múltiples capas. Por ejemplo, el conjunto de protocolos de Internet (TCP/IP), que se utiliza ampliamente en la práctica, combina las capas física y de enlace de datos del modelo OSI en una única capa de enlace.</div><div style="text-align: justify"><br/></div><h4>Síntesis</h4><div style="text-align: justify">El modelo OSI sirve como una herramienta vital para comprender las complejidades de la comunicación en red. Cada capa desempeña un papel distinto a la hora de garantizar una transferencia de datos fluida, confiable y estandarizada. Al dividir las complejidades de las redes en capas manejables, el modelo OSI proporciona un marco universal que ayuda en el diseño, la resolución de problemas y el mantenimiento de redes informáticas. Ya sea administrador de red, desarrollador o simplemente un estudiante curioso, comprender el modelo OSI es un paso fundamental para dominar el mundo de las redes de datos.</div><div class="separator" style="text-align: justify"><br/></div>
+<p>El <b>modelo OSI</b> divide la comunicación entre dos equipos en 7 capas. Cada capa hace un trabajo y le pasa el resultado a la siguiente. Lo publicó la ISO en 1984 y hoy ningún equipo lo implementa tal cual, pero sigue siendo el idioma común de las redes: cuando alguien dice "es un problema de capa 2", todos saben de qué habla.</p>
+
+<p><img alt="Las 7 capas del modelo OSI con su unidad de datos y ejemplos de protocolos: aplicación, presentación, sesión, transporte, red, enlace de datos y física" loading="lazy" src="/assets/img/posts/capas-del-modelo-osi/capas.png" width="1200" height="630"></p>
+
+<h2>Las 7 capas</h2>
+<ul>
+<li><b>7. Aplicación:</b> los protocolos que usan los programas. HTTP, DNS, SSH, SMTP. Unidad: datos.</li>
+<li><b>6. Presentación:</b> el formato y el cifrado de los datos. TLS, codificación UTF-8, compresión. Unidad: datos.</li>
+<li><b>5. Sesión:</b> abrir, mantener y cerrar el diálogo entre las dos partes. En la práctica lo resuelven la aplicación o TLS. Unidad: datos.</li>
+<li><b>4. Transporte:</b> comunicación de extremo a extremo entre programas, con puertos. TCP (confiable, con confirmación) y UDP (rápido, sin confirmación). Unidad: segmento en TCP, datagrama en UDP.</li>
+<li><b>3. Red:</b> direccionamiento lógico y enrutamiento entre redes. IPv4, IPv6, ICMP, OSPF. Equipo típico: router. Unidad: paquete.</li>
+<li><b>2. Enlace de datos:</b> entrega dentro de la misma red local, con direcciones MAC. Ethernet, 802.1Q, Wi-Fi 802.11. Equipo típico: switch. Unidad: trama.</li>
+<li><b>1. Física:</b> los bits como señales eléctricas, luz o radio. Cables, conectores, fibra, velocidad. Unidad: bits.</li>
+</ul>
+<p>Una forma de recordarlas de abajo hacia arriba: <b>F</b>ísica, <b>E</b>nlace, <b>R</b>ed, <b>T</b>ransporte, <b>S</b>esión, <b>P</b>resentación, <b>A</b>plicación.</p>
+
+<h2>Un ejemplo real: abrir casmitpro.edu.do</h2>
+<p>Esto pasa en tu PC cuando escribes la dirección y le das Enter:</p>
+<ol>
+<li><b>Aplicación:</b> el navegador pregunta por DNS la IP de casmitpro.edu.do y luego arma una petición HTTP <code>GET /</code>.</li>
+<li><b>Presentación:</b> TLS cifra la petición, porque es HTTPS.</li>
+<li><b>Sesión:</b> la sesión TLS mantiene el diálogo abierto para las siguientes peticiones de la página.</li>
+<li><b>Transporte:</b> TCP pone el puerto destino 443 y un puerto de origen al azar, y se asegura de que todo llegue completo y en orden.</li>
+<li><b>Red:</b> IP pone tu dirección como origen y la del servidor como destino. Como el servidor está en otra red, el paquete va a tu puerta de enlace.</li>
+<li><b>Enlace de datos:</b> Ethernet arma una trama con tu MAC como origen y la MAC de tu router como destino, que tu PC obtuvo por ARP.</li>
+<li><b>Física:</b> la tarjeta de red convierte la trama en señales por el cable o el aire.</li>
+</ol>
+<p>Cada capa agrega su propia cabecera a lo que recibe de arriba. A eso se le llama <b>encapsulación</b>. En el servidor el proceso va al revés: cada capa quita su cabecera y entrega el resto a la de arriba. En el camino, cada router cambia la trama de capa 2 en cada salto, pero el paquete de capa 3 mantiene las mismas IP de origen y destino (salvo que haya NAT).</p>
+
+<h2>OSI y TCP/IP</h2>
+<p>Internet funciona con el modelo <b>TCP/IP</b>, que tiene menos capas:</p>
+<ul>
+<li><b>Aplicación</b> de TCP/IP junta aplicación, presentación y sesión de OSI.</li>
+<li><b>Transporte</b> es la misma capa 4.</li>
+<li><b>Internet</b> es la capa 3 de OSI.</li>
+<li><b>Acceso a la red</b> junta enlace de datos y física.</li>
+</ul>
+<p>Por eso en el día a día se habla de capas 1 a 4 y de capa 7, y casi nunca de la 5 o la 6.</p>
+
+<h2>Para qué sirve en la práctica: diagnosticar</h2>
+<p>Cuando algo no funciona, revisar de abajo hacia arriba evita perder tiempo. En un switch o router Cisco y en la PC:</p>
+<ul>
+<li><b>Capa 1:</b> ¿el puerto está arriba? <code>show interfaces status</code>. Busca puertos caídos, errores de CRC o velocidad incorrecta.</li>
+<li><b>Capa 2:</b> ¿el equipo está en la VLAN correcta y el switch aprende su MAC? <code>show mac address-table interface Gi0/5</code>, <code>show vlan brief</code>.</li>
+<li><b>Capa 3:</b> ¿tiene IP, máscara y puerta de enlace correctas? ¿Llega? <code>ipconfig</code>, <code>ping</code> a la puerta de enlace, <code>tracert</code>.</li>
+<li><b>Capa 4:</b> ¿el puerto del servicio está abierto o lo bloquea una ACL o un firewall? En Windows, <code>Test-NetConnection casmitpro.edu.do -Port 443</code>.</li>
+<li><b>Capa 7:</b> ¿resuelve el nombre? ¿El servicio responde? <code>nslookup casmitpro.edu.do</code>.</li>
+</ul>
+<p>Si el ping a la IP funciona pero el nombre no, el problema no es el cable: es DNS, capa 7. Así el modelo te dice dónde buscar.</p>
+
+<h2>Errores comunes</h2>
+<ul>
+<li><b>Pensar que un switch solo trabaja en capa 2.</b> Un switch de capa 3 también enruta, y casi todos leen la capa 3 y 4 para QoS o ACL.</li>
+<li><b>Confundir la MAC con la IP.</b> La MAC sirve dentro de la red local y cambia en cada salto; la IP identifica a los extremos de punta a punta.</li>
+<li><b>Empezar a diagnosticar por arriba.</b> Reinstalar el navegador no arregla un cable dañado.</li>
+</ul>
+
+<p>Más laboratorios de redes, Linux y virtualización en el canal <a href="https://www.youtube.com/@casmitpro">CASMITPro</a>.</p>
 {% endraw %}

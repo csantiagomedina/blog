@@ -1,55 +1,102 @@
 ---
 layout: post
-title: "PiHole-UnboundDNS y WireGuard-VPN."
+title: "Pi-hole, Unbound y WireGuard: DNS privado y sin anuncios, también fuera de casa"
 date: 2024-10-16 22:47:00 -0400
 last_modified_at: 2026-12-19 00:00:00 -0400
 permalink: /2024/10/pihole-unbounddns-y-wireguard-vpn.html
-description: "Pi-hole , Unbound DNS , y WireGuard VPN son herramientas poderosas que, cuando se combinan, pueden ofrecer una solución completa para el control y…"
+description: "Cómo trabajan juntos Pi-hole, Unbound y WireGuard: el camino de una consulta DNS desde tu teléfono fuera de casa, cómo configurar Unbound como DNS recursivo para Pi-hole, cómo probarlo y los errores comunes."
 labels: ["Linux"]
 image: "/assets/img/posts/pihole-unbounddns-y-wireguard-vpn/laboratorio.jpg"
 thumb: "/assets/img/posts/pihole-unbounddns-y-wireguard-vpn/laboratorio.jpg"
-snippet: "Pi-hole , Unbound DNS , y WireGuard VPN son herramientas poderosas que, cuando se combinan, pueden ofrecer una solución completa para el control y privacidad de la red. En este artículo, te explicaré cómo puedes…"
+snippet: "Pi-hole bloquea anuncios y rastreadores a nivel de DNS, Unbound resuelve las consultas sin pasar por el DNS de tu proveedor, y WireGuard lleva todo eso contigo cuando sales de casa. Así encajan las tres piezas."
 ---
 {% raw %}
-<b><div class="separator" style="text-align: center"><img alt="Pi-hole, Unbound y WireGuard juntos: el teléfono fuera de casa entra por el túnel cifrado de WireGuard por UDP, envía la consulta DNS a Pi-hole, que bloquea anuncios y rastreadores, y Pi-hole la pasa a Unbound, que la resuelve de forma recursiva preguntando a los servidores raíz, sin usar el DNS del proveedor ni de Google" loading="lazy" src="/assets/img/posts/pihole-unbounddns-y-wireguard-vpn/laboratorio.jpg" width="1344" height="756"></div><br/>Pi-hole</b>, <b>Unbound
-DNS</b>, y <b>WireGuard VPN</b> son herramientas poderosas que, cuando se
-combinan, pueden ofrecer una solución completa para el control y privacidad de
-la red. En este artículo, te explicaré cómo puedes integrarlas para mejorar la
-seguridad, el control del tráfico y la privacidad de las conexiones de internet
-en tu red.<p><b>1. ¿Qué es
-Pi-hole?<o:p></o:p></b></p><p><b>Pi-hole</b> es una
-solución de bloqueo de anuncios a nivel de red, diseñada para ser utilizada
-como un servidor DNS. Funciona interceptando las solicitudes DNS y bloqueando
-aquellas que provienen de dominios de anuncios, rastreo o malware. Esto
-significa que cualquier dispositivo conectado a tu red no verá anuncios ni será
-rastreado, ya que Pi-hole evita que esas conexiones lleguen a los servidores
-correspondientes.<o:p></o:p></p><p><b>2. ¿Qué es
-Unbound DNS?<o:p></o:p></b></p><p><b>Unbound</b> es un
-servidor DNS recursivo y "autónomo", lo que significa que puede
-resolver nombres de dominio sin depender de terceros. Es una opción excelente
-para aquellos que buscan mayor privacidad y control sobre el tráfico DNS, ya
-que resuelve las consultas directamente desde los servidores raíz en lugar de
-utilizar servidores DNS de terceros como Google o Cloudflare.<o:p></o:p></p><p>Unbound es particularmente útil en combinación
-con Pi-hole, porque le permite a Pi-hole realizar consultas DNS de forma
-privada y segura, sin que terceras partes puedan registrar esas consultas.<o:p></o:p></p><p><b>3. ¿Qué es
-WireGuard VPN?<o:p></o:p></b></p><p><b>WireGuard VPN</b> es un protocolo VPN rápido, eficiente y seguro. Su simplicidad y
-velocidad lo hacen una excelente opción para quienes buscan conectarse de forma
-remota a una red de manera segura o proteger su tráfico de internet mientras
-están fuera de casa. Con WireGuard, puedes redirigir todo tu tráfico de red a
-través de tu propia red privada, incluyendo el filtrado de anuncios y la
-privacidad DNS si lo combinas con Pi-hole y Unbound.<o:p></o:p></p><p><b>4. ¿Por qué
-combinar Pi-hole, Unbound DNS y WireGuard VPN?<o:p></o:p></b></p><p>La combinación de estas tres herramientas te
-proporciona un control absoluto sobre la privacidad y seguridad de tu red:<o:p></o:p></p><ul type="disc">
-<li><b>Pi-hole</b> bloquea los anuncios y rastreadores a
-     nivel de DNS, proporcionando una experiencia de navegación más limpia.<o:p></o:p></li>
-<li><b>Unbound DNS</b>
-     resuelve las solicitudes DNS de manera directa, sin depender de terceros,
-     protegiendo tus consultas DNS de ser registradas.<o:p></o:p></li>
-<li><b>WireGuard VPN</b>
-     asegura tus conexiones y redirige todo el tráfico a través de tu red
-     local, asegurando que el bloqueo de anuncios de Pi-hole y la privacidad de
-     Unbound se apliquen incluso cuando estás fuera de casa.<o:p></o:p></li>
-</ul><p>En resumen, estarás filtrando los anuncios y
-protegiendo tus consultas DNS tanto en casa como cuando estés en redes
-externas.<o:p></o:p></p><p>Enlace a GitHub <a href="https://github.com/TecnologyCASM/PiholeDNS-WG">PiholeDNS-WG</a></p><br/><br/><br/><br/><div><br/></div><div><br/></div><div><br/></div><div><br/></div><div><br/></div><div><br/></div><div><br/></div><div><br/></div><div><br/></div><div><br/></div><div><br/></div><div><br/></div><div><br/></div><div><br/></div><div><br/></div><div><br/></div><div><br/></div><div class="separator" style="text-align: center"><iframe allowfullscreen="" class="BLOG_video_class" height="364" loading="lazy" src="https://www.youtube.com/embed/u9VKhBioclI" width="438" youtube-src-id="u9VKhBioclI"></iframe></div><br/><div><br/></div>
+<p>Este es uno de mis montajes favoritos para la casa: un Raspberry Pi que bloquea anuncios y rastreadores en todos los equipos, resuelve el DNS por su cuenta sin depender del proveedor de internet ni de Google, y sigue protegiendo al teléfono cuando estoy fuera. Son tres piezas, y cada una hace una sola cosa.</p>
+
+<p><img alt="Pi-hole, Unbound y WireGuard juntos: el teléfono fuera de casa entra por el túnel cifrado de WireGuard por UDP, envía la consulta DNS a Pi-hole, que bloquea anuncios y rastreadores, y Pi-hole la pasa a Unbound, que la resuelve de forma recursiva preguntando a los servidores raíz, sin usar el DNS del proveedor ni de Google" loading="lazy" src="/assets/img/posts/pihole-unbounddns-y-wireguard-vpn/laboratorio.jpg" width="1344" height="756"></p>
+
+<h2>Las tres piezas</h2>
+<ul>
+<li><b>Pi-hole:</b> un servidor DNS que filtra. Cuando un equipo pregunta por un dominio de publicidad o rastreo que está en sus listas, Pi-hole no lo resuelve y la petición muere ahí. Funciona para todos los equipos de la red, incluidos los que no aceptan bloqueadores, como un televisor.</li>
+<li><b>Unbound:</b> un DNS <b>recursivo</b>. En vez de reenviar la pregunta a un DNS público, Unbound va a los servidores raíz, luego a los del dominio de primer nivel y luego al servidor del dominio, y arma la respuesta él mismo. Además valida DNSSEC.</li>
+<li><b>WireGuard:</b> una VPN. Desde el teléfono o la laptop abres un túnel cifrado hacia la casa y usas tu Pi-hole como DNS donde estés.</li>
+</ul>
+
+<h2>El camino de una consulta</h2>
+<ol>
+<li>El teléfono, en datos móviles, tiene activo el túnel de WireGuard. Su configuración dice que el DNS es la IP de Pi-hole.</li>
+<li>La consulta viaja cifrada por el túnel (UDP) hasta la casa y llega a Pi-hole.</li>
+<li>Si el dominio está bloqueado, Pi-hole responde que no existe. Si no, se la pasa a Unbound.</li>
+<li>Unbound la resuelve preguntando desde la raíz, guarda la respuesta en su caché y la devuelve. La próxima vez responde al instante.</li>
+</ol>
+<p>Ningún DNS de terceros ve la lista completa de sitios que visitas. Los servidores de cada dominio sí ven la pregunta por su propio dominio, porque así funciona DNS.</p>
+
+<h2>El montaje</h2>
+<ul>
+<li><b>Equipo:</b> un Raspberry Pi 4 o cualquier Linux pequeño, con IP fija en la red de la casa. En este ejemplo, 192.168.1.53.</li>
+<li><b>Pi-hole:</b> escucha en el puerto 53 de esa IP.</li>
+<li><b>Unbound:</b> escucha solo en 127.0.0.1, puerto 5335. Nadie fuera del equipo le habla directamente; solo Pi-hole.</li>
+<li><b>WireGuard:</b> en el mismo equipo o en otro de la casa. Lo monto con Docker en <a href="/2024/10/vpn-wireguard-con-docker-compose.html">VPN WireGuard con Docker Compose</a>.</li>
+</ul>
+
+<h2>Paso 1: Pi-hole</h2>
+<p>Se instala con el script oficial y un asistente que pregunta la interfaz, la IP y las listas:</p>
+<pre>curl -sSL https://install.pi-hole.net | bash</pre>
+<p>Como con cualquier script de internet, puedes descargarlo primero y leerlo antes de ejecutarlo. Al terminar, te muestra la dirección del panel y cómo poner la contraseña.</p>
+
+<h2>Paso 2: Unbound como DNS recursivo</h2>
+<pre>sudo apt install unbound</pre>
+<p>Crea el archivo <code>/etc/unbound/unbound.conf.d/pi-hole.conf</code> con esta base, que sigue la guía de Pi-hole:</p>
+<pre>server:
+    interface: 127.0.0.1
+    port: 5335
+    do-ip4: yes
+    do-udp: yes
+    do-tcp: yes
+    do-ip6: no
+    prefer-ip6: no
+    harden-glue: yes
+    harden-dnssec-stripped: yes
+    use-caps-for-id: no
+    edns-buffer-size: 1232
+    prefetch: yes
+    num-threads: 1
+    private-address: 192.168.0.0/16
+    private-address: 172.16.0.0/12
+    private-address: 10.0.0.0/8</pre>
+<p>Las líneas <code>private-address</code> evitan que un dominio de internet responda con una IP privada de tu red, un truco que se usa en ataques de DNS rebinding. Si tu red usa IPv6, cambia <code>do-ip6</code> a <code>yes</code>.</p>
+<pre>sudo systemctl restart unbound
+dig pi-hole.net @127.0.0.1 -p 5335</pre>
+<p>La primera consulta tarda un poco, porque Unbound la resuelve desde la raíz. Repítela y verás que la segunda es casi instantánea. Para comprobar DNSSEC:</p>
+<pre>dig fail01.dnssec.works @127.0.0.1 -p 5335
+dig dnssec.works @127.0.0.1 -p 5335</pre>
+<p>El primero debe dar <b>SERVFAIL</b>, porque su firma es inválida a propósito. El segundo debe dar <b>NOERROR</b>.</p>
+
+<h2>Paso 3: Pi-hole usa a Unbound</h2>
+<p>En el panel de Pi-hole, en la configuración de DNS:</p>
+<ol>
+<li>Desmarca todos los DNS públicos de la lista de servidores superiores.</li>
+<li>Agrega uno personalizado: <code>127.0.0.1#5335</code>.</li>
+<li>Guarda.</li>
+</ol>
+<p>Desde ese momento, todo lo que Pi-hole no bloquea lo resuelve Unbound.</p>
+
+<h2>Paso 4: la red y la VPN</h2>
+<ul>
+<li><b>En la casa:</b> pon 192.168.1.53 como DNS en el DHCP del router, para que todos los equipos lo usen sin configurar nada.</li>
+<li><b>En la VPN:</b> en la configuración de cada cliente de WireGuard, pon <code>DNS = 192.168.1.53</code>. Con wg-easy se define como DNS por defecto para los clientes nuevos.</li>
+</ul>
+<p>Si Pi-hole no responde a los clientes de la VPN, revisa en su configuración de DNS desde qué orígenes acepta consultas. Debe aceptar la red de la casa y la de la VPN.</p>
+
+<h2>Errores comunes</h2>
+<ul>
+<li><b>Exponer el puerto 53 a internet.</b> Nunca reenvíes el 53 en el router. Un DNS abierto se usa para ataques de amplificación. Desde fuera se entra solo por la VPN.</li>
+<li><b>Dejar un DNS público junto a Unbound.</b> Pi-hole lo seguiría usando para parte de las consultas y perderías la ventaja.</li>
+<li><b>Hora incorrecta en el Raspberry Pi.</b> DNSSEC falla si la hora está mal. Asegúrate de que NTP funcione.</li>
+<li><b>Bloquear de más.</b> Si una app o página deja de funcionar, revisa el registro de consultas de Pi-hole y agrega ese dominio a la lista permitida.</li>
+</ul>
+
+<p>Los archivos que uso están en mi repositorio de GitHub <a href="https://github.com/TecnologyCASM/PiholeDNS-WG">PiholeDNS-WG</a>.</p>
+<p><iframe allowfullscreen="" loading="lazy" src="https://www.youtube.com/embed/u9VKhBioclI" title="Pi-hole, Unbound y WireGuard en CASMITPro"></iframe></p>
+<p>Más laboratorios de redes, Linux y virtualización en el canal <a href="https://www.youtube.com/@casmitpro">CASMITPro</a>.</p>
 {% endraw %}

@@ -6,22 +6,22 @@ last_modified_at: 2026-12-19 00:00:00 -0400
 permalink: /2024/10/configurar-banner-en-routerswitch-cisco.html
 description: "Qué banner usar en un equipo Cisco, en qué momento aparece cada uno y qué texto poner para que sirva como aviso legal. Laboratorio con MOTD, login y exec."
 labels: ["Redes"]
-image: "/assets/img/posts/configurar-banner-en-routerswitch-cisco/topologia.png"
-thumb: "/assets/img/posts/configurar-banner-en-routerswitch-cisco/topologia.png"
+image: "/assets/img/posts/configurar-banner-en-routerswitch-cisco/laboratorio.jpg"
+thumb: "/assets/img/posts/configurar-banner-en-routerswitch-cisco/laboratorio.jpg"
 snippet: "Un banner es lo primero que ve quien se conecta a tu equipo. Bien usado, avisa que el acceso es solo para personal autorizado y le dice al técnico en qué equipo está antes de tocar nada."
 ---
 {% raw %}
 <p>Un banner es el texto que ve quien se conecta a un router o switch. Parece un detalle, pero cumple dos funciones serias: avisa que el acceso es solo para personal autorizado, y le dice al técnico en qué equipo está antes de que escriba un comando. Más de una caída se ha evitado porque el banner decía "CORE PRODUCCIÓN" en letras grandes.</p>
 
-<p><img alt="Topología del laboratorio de banners: PC-ADMIN conectada a SW1 y SW1 conectado a R1 por SSH" loading="lazy" src="/assets/img/posts/configurar-banner-en-routerswitch-cisco/topologia.png" width="1200" height="630"></p>
+<p><img alt="Laboratorio de banners en R1: PC-ADMIN 192.168.1.10 conectada a SW1 Gi0/1, SW1 Gi0/2 hacia R1 Gi0/0 por SSH; R1 muestra el banner motd, el banner login y el banner exec, igual por consola o por SSH" loading="lazy" src="/assets/img/posts/configurar-banner-en-routerswitch-cisco/laboratorio.jpg" width="1344" height="756"></p>
 
 <h2>Los tres banners y cuándo aparecen</h2>
 <ul>
 <li><b>banner motd</b> (message of the day): sale al conectarse, antes de pedir usuario. Sirve para avisos generales, como una ventana de mantenimiento.</li>
 <li><b>banner login</b>: sale antes del usuario y la contraseña. Es el lugar del aviso legal.</li>
-<li><b>banner exec</b>: sale después de entrar, cuando ya tienes el prompt. Úsalo para datos internos, como el nombre del equipo, su ubicación o a quién llamar.</li>
+<li><b>banner exec</b>: sale después de autenticarte, al iniciar cualquier sesión EXEC, sea de usuario (<code>R1&gt;</code>) o privilegiada (<code>R1#</code>). No aparece al escribir <code>enable</code>. Úsalo para datos internos, como el nombre del equipo, su ubicación o a quién llamar.</li>
 </ul>
-<p>El orden exacto puede variar un poco según la versión de IOS y si entras por consola, Telnet o SSH. Por eso conviene probarlo en tu propio equipo, como haremos abajo.</p>
+<p>El orden exacto puede variar un poco según la versión de IOS y si entras por consola, Telnet o SSH. Con SSH, algunas versiones muestran el MOTD después de la autenticación, no antes. Por eso conviene probarlo en tu propio equipo, como haremos abajo.</p>
 
 <h2>Cómo se escribe un banner</h2>
 <p>Todos usan la misma forma: el comando, un carácter delimitador, el texto y el mismo delimitador para cerrar.</p>
@@ -31,8 +31,31 @@ texto del banner
 #</pre>
 <p>El delimitador puede ser cualquier carácter que <b>no</b> aparezca dentro del texto. Si usas <code>#</code> y luego escribes "piso #3", el banner se corta ahí. Yo uso <code>^</code> o <code>%</code>, que casi nunca salen en un aviso.</p>
 
-<h2>Laboratorio: los tres banners en R1</h2>
-<p>Primero el aviso legal. Fíjate que no dice "Bienvenido": un texto de bienvenida puede leerse como una invitación a entrar.</p>
+<h2>El laboratorio</h2>
+<ul>
+<li><b>PC-ADMIN:</b> 192.168.1.10, conectada a SW1 Gi0/1.</li>
+<li><b>SW1:</b> switch de acceso. Gi0/2 va hacia R1.</li>
+<li><b>R1:</b> Gi0/0 con 192.168.1.1. Ya tiene SSH activo, como en la guía <a href="/2026/12/como-configurar-ssh-en-un-router-o.html">Cómo configurar SSH en un router o switch Cisco</a>.</li>
+</ul>
+
+<h2>Configurar los tres banners en R1</h2>
+<p>Primero el MOTD, con el aviso de acceso restringido:</p>
+<pre>R1(config)# banner motd ^
+¡ACCESO RESTRINGIDO! Solo personal autorizado.
+^</pre>
+<p>Luego el banner login, justo antes de pedir credenciales:</p>
+<pre>R1(config)# banner login ^
+Ingrese credenciales para acceder a R1.
+^</pre>
+<p>Y el banner exec, que sale después de entrar:</p>
+<pre>R1(config)# banner exec ^
+Bienvenido a la sesión EXEC privilegiada.
+^</pre>
+<p>Un detalle sobre ese último texto: el banner exec sale al iniciar cualquier sesión EXEC. En este laboratorio el usuario entra con <code>privilege 15</code> y cae directo en el modo privilegiado, por eso el texto lo dice así. Si entras con un usuario de nivel 1, verás el mismo banner en el prompt <code>R1&gt;</code>, y al escribir <code>enable</code> no vuelve a salir.</p>
+<p>Algunos equipos no muestran bien las tildes ni la ¡ en la consola. Si te pasa, escribe el texto sin ellas.</p>
+
+<h3>Un aviso legal más completo</h3>
+<p>En producción conviene un texto más formal. Fíjate que no dice "Bienvenido": antes del login, un texto de bienvenida puede leerse como una invitación a entrar. Como con SSH el MOTD puede salir después de autenticarte, el aviso legal va más seguro en el banner login:</p>
 <pre>R1(config)# banner login ^
 *********************************************************
  ACCESO RESTRINGIDO
@@ -41,11 +64,7 @@ texto del banner
  como evidencia.
 *********************************************************
 ^</pre>
-<p>Ahora el MOTD, para un aviso temporal:</p>
-<pre>R1(config)# banner motd ^
-Mantenimiento programado: sábado de 1:00 a 3:00 AM.
-^</pre>
-<p>Y el exec, con variables que IOS rellena solo:</p>
+<p>Y en el exec puedes usar variables que IOS rellena solo:</p>
 <pre>R1(config)# banner exec ^
 Equipo: $(hostname).$(domain)
 Linea: $(line)
@@ -56,7 +75,7 @@ Cambios solo con ticket aprobado.
 <h2>Verificar</h2>
 <p>Cierra la sesión y vuelve a entrar, primero por consola y luego por SSH desde PC-ADMIN:</p>
 <pre>C:\&gt; ssh -l admin 192.168.1.1</pre>
-<p>Debes ver el aviso legal antes de la contraseña y el banner exec después de entrar. Para revisar lo que está configurado sin desconectarte:</p>
+<p>Debes ver el MOTD y el banner login antes de la contraseña, y el banner exec después de entrar. Para revisar lo que está configurado sin desconectarte:</p>
 <pre>R1# show running-config | section banner</pre>
 
 <h2>Quitar o desactivar un banner</h2>
@@ -74,8 +93,8 @@ R1(config-line)# no exec-banner</pre>
 </ul>
 
 <h2>Resumen</h2>
-<pre>banner login ^ aviso legal ^
-banner motd ^ aviso temporal ^
-banner exec ^ $(hostname) y datos internos ^</pre>
+<pre>banner motd ^ ¡ACCESO RESTRINGIDO! Solo personal autorizado. ^
+banner login ^ Ingrese credenciales para acceder a R1. ^
+banner exec ^ Bienvenido a la sesión EXEC privilegiada. ^</pre>
 <p>Más laboratorios de redes, Linux y virtualización en el canal <a href="https://www.youtube.com/@casmitpro">CASMITPro</a>.</p>
 {% endraw %}

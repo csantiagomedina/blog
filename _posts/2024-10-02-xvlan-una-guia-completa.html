@@ -1,53 +1,167 @@
 ---
 layout: post
-title: "XVLAN: Una Guía Completa"
+title: "VXLAN: guía completa con laboratorio en Nexus 9000"
 date: 2024-10-02 22:39:00 -0400
 last_modified_at: 2026-12-19 00:00:00 -0400
 permalink: /2024/10/xvlan-una-guia-completa.html
-description: "¿Qué es una XVLAN? Una XVLAN (eXtended VLAN) es una extensión del concepto tradicional de VLAN que permite segmentar aún más una red, ofreciendo una mayor…"
+description: "Qué es VXLAN, cómo funciona (VNI, VTEP, UDP 4789, underlay y overlay), la diferencia entre flood-and-learn y BGP EVPN, y un laboratorio con dos Nexus 9000 con comandos de configuración y verificación."
 labels: ["Redes"]
-image: "/assets/img/posts/xvlan-una-guia-completa/portada.png"
-thumb: "/assets/img/posts/xvlan-una-guia-completa/portada.png"
-snippet: "¿Qué es una XVLAN? Una XVLAN (eXtended VLAN) es una extensión del concepto tradicional de VLAN que permite segmentar aún más una red, ofreciendo una mayor flexibilidad y granularidad en el control de tráfico. A…"
+image: "/assets/img/posts/xvlan-una-guia-completa/topologia.png"
+thumb: "/assets/img/posts/xvlan-una-guia-completa/topologia.png"
+snippet: "VXLAN lleva tramas de capa 2 dentro de paquetes UDP sobre una red de capa 3. Así una misma VLAN se extiende entre switches que solo se ven por IP, con hasta 16 millones de segmentos en vez de 4094."
 ---
 {% raw %}
-<h1><div class="separator" style="text-align: center"><img alt="Resumen de segmentación en switches Nexus" loading="lazy" src="/assets/img/posts/xvlan-una-guia-completa/portada.png" width="1200" height="630"></div><br/></h1><h1>¿Qué es una XVLAN?</h1><div _ngcontent-ng-c1822030037="" dir="ltr"><p data-sourcepos="5:1-5:333" style="text-align: justify">Una XVLAN (eXtended VLAN) es una extensión del concepto tradicional de VLAN que permite segmentar aún más una red, ofreciendo una mayor flexibilidad y granularidad en el control de tráfico. A diferencia de las VLANs estándar, las XVLANs permiten crear sub-VLANs dentro de una VLAN principal, lo que resulta en una jerarquía de VLANs.</p><h3 style="text-align: justify">¿Por qué utilizar XVLANs?</h3><ul data-sourcepos="9:1-12:0">
-<li data-sourcepos="9:1-9:116">Mayor segmentación: Permite una segmentación más fina de la red, lo que aumenta la seguridad y el aislamiento.</li>
-<li data-sourcepos="10:1-10:132">Gestión eficiente: Permite una gestión más eficiente de la red, al agrupar dispositivos con requisitos similares en sub-VLANs.</li>
-<li data-sourcepos="11:1-12:0">Escalabilidad: Facilita la expansión de la red sin necesidad de reconfigurar completamente la estructura de VLAN.</li>
-</ul><h4>Configuración de XVLAN en Switches Nexus 9k</h4><p data-sourcepos="15:1-15:23" style="text-align: justify">Requisitos previos:</p><ul data-sourcepos="16:1-18:0">
-<li data-sourcepos="16:1-16:52">Switches Nexus 9k configurados con VLANs estándar.</li>
-<li data-sourcepos="17:1-18:0">Conexión física entre los switches.</li>
-</ul><p data-sourcepos="19:1-19:27" style="text-align: justify">Pasos de configuración:</p><ol data-sourcepos="21:1-43:0">
-<li data-sourcepos="21:1-24:6">
-<p data-sourcepos="21:4-21:41" style="text-align: justify">Habilitar la característica XVLAN:</p>
-<response-element _nghost-ng-c2098785608="" ng-version="0.0.0-PLACEHOLDER"><code-block _ngcontent-ng-c2098785608="" _nghost-ng-c387861846="" class="ng-tns-c387861846-44 ng-star-inserted"><div _ngcontent-ng-c387861846="" jslog='223238;track:impression;BardVeMetadataKey:[["r_4daec4a04e7b18cd","c_85e5f32e03267bf6",null,"rc_2c985c74bea78d45",null,null,"es",null,1,null,null,1,0]]'><div _ngcontent-ng-c387861846=""><div _ngcontent-ng-c387861846=""><pre _ngcontent-ng-c387861846=""><code _ngcontent-ng-c387861846="" data-sourcepos="22:4-24:25" data-test-id="code-content" role="text">feature vlan-dot1q-cos
-</code></pre></div></div></div></code-block></response-element>
-</li>
-<li data-sourcepos="25:1-29:6">
-<p data-sourcepos="25:4-25:32" style="text-align: justify">Crear una VLAN principal:</p>
-<response-element _nghost-ng-c2098785608="" ng-version="0.0.0-PLACEHOLDER"><code-block _ngcontent-ng-c2098785608="" _nghost-ng-c387861846="" class="ng-tns-c387861846-45 ng-star-inserted"><div _ngcontent-ng-c387861846="" jslog='223238;track:impression;BardVeMetadataKey:[["r_4daec4a04e7b18cd","c_85e5f32e03267bf6",null,"rc_2c985c74bea78d45",null,null,"es",null,1,null,null,1,0]]'><div _ngcontent-ng-c387861846=""><div _ngcontent-ng-c387861846=""><pre _ngcontent-ng-c387861846=""><code _ngcontent-ng-c387861846="" data-sourcepos="26:4-29:14" data-test-id="code-content" role="text"><div style="text-align: justify">vlan 10</div><div style="text-align: justify">name VLAN10</div></code></pre></div></div></div></code-block></response-element>
-</li>
-<li data-sourcepos="30:1-36:0">
-<p data-sourcepos="30:4-30:51" style="text-align: justify">Crear una XVLAN dentro de la VLAN principal:</p>
-<response-element _nghost-ng-c2098785608="" ng-version="0.0.0-PLACEHOLDER"><code-block _ngcontent-ng-c2098785608="" _nghost-ng-c387861846="" class="ng-tns-c387861846-46 ng-star-inserted"><div _ngcontent-ng-c387861846="" jslog='223238;track:impression;BardVeMetadataKey:[["r_4daec4a04e7b18cd","c_85e5f32e03267bf6",null,"rc_2c985c74bea78d45",null,null,"es",null,1,null,null,1,0]]'><div _ngcontent-ng-c387861846=""><div _ngcontent-ng-c387861846=""><pre _ngcontent-ng-c387861846=""><code _ngcontent-ng-c387861846="" data-sourcepos="31:4-34:17" data-test-id="code-content" role="text"><div style="text-align: justify">vlan 10.10</div><div style="text-align: justify">name SubVLAN10</div></code></pre></div></div></div></code-block></response-element>
-<ul data-sourcepos="35:4-36:0">
-<li data-sourcepos="35:4-36:0">Nota: El formato de la XVLAN es <code>&lt;VLAN_principal&gt;.&lt;subVLAN&gt;</code>.</li>
+<p><i>Nota: esta entrada antes se llamaba «XVLAN: Una Guía Completa». XVLAN no es un estándar ni una función de Cisco; aquel texto describía sub-VLANs dentro de una VLAN, una idea que se parece más a las VLAN privadas. La tecnología real que se usa en los datacenter con Nexus es <b>VXLAN</b>, y reescribí la entrada desde cero sobre ella.</i></p>
+
+<p><b>VXLAN (Virtual Extensible LAN)</b> es un estándar (RFC 7348) que lleva tramas Ethernet de capa 2 dentro de paquetes UDP. Con eso, una misma VLAN puede existir en dos switches que solo se ven por IP, a través de una red enrutada. Es la base de casi todos los datacenter modernos con arquitectura spine-leaf.</p>
+
+<p><img alt="Laboratorio de VXLAN: LEAF-1 y LEAF-2, dos Nexus 9000 con loopback 10.10.10.1 y 10.10.10.2, unidos por un enlace de capa 3 10.1.1.0/30 con OSPF; sobre él va el túnel VXLAN por UDP 4789; HOST-A 192.168.100.10 en LEAF-1 Eth1/10 y HOST-B 192.168.100.20 en LEAF-2 Eth1/10, ambos en la VLAN 100" loading="lazy" src="/assets/img/posts/xvlan-una-guia-completa/topologia.png" width="1200" height="630"></p>
+
+<h2>Qué problema resuelve</h2>
+<ul>
+<li><b>Límite de VLAN.</b> El campo de VLAN de 802.1Q tiene 12 bits: máximo 4094 VLAN. VXLAN usa un identificador de 24 bits, el <b>VNI</b>, con unos 16 millones de segmentos.</li>
+<li><b>Capa 2 sobre capa 3.</b> En un datacenter enrutado no quieres troncales ni Spanning Tree entre todos los switches. VXLAN deja la red física en capa 3, con todos los enlaces activos, y lleva la capa 2 por encima solo donde hace falta.</li>
+<li><b>Mover máquinas virtuales.</b> Una VM puede pasar de un rack a otro y conservar su IP, porque su VLAN existe en los dos lados.</li>
 </ul>
-</li>
-<li data-sourcepos="37:1-43:0">
-<p data-sourcepos="37:4-37:37" style="text-align: justify">Asignar interfaces a la XVLAN:</p>
-<response-element _nghost-ng-c2098785608="" ng-version="0.0.0-PLACEHOLDER"><code-block _ngcontent-ng-c2098785608="" _nghost-ng-c387861846="" class="ng-tns-c387861846-47 ng-star-inserted"><div _ngcontent-ng-c387861846="" jslog='223238;track:impression;BardVeMetadataKey:[["r_4daec4a04e7b18cd","c_85e5f32e03267bf6",null,"rc_2c985c74bea78d45",null,null,"es",null,1,null,null,1,0]]'><div _ngcontent-ng-c387861846=""><div _ngcontent-ng-c387861846=""><pre _ngcontent-ng-c387861846=""><code _ngcontent-ng-c387861846="" data-sourcepos="38:4-42:38" data-test-id="code-content" role="text"><div style="text-align: justify">interface Ethernet1/1</div><div style="text-align: justify">switchport mode trunk</div><div style="text-align: justify">switchport trunk allowed vlan 10.10</div></code></pre></div></div></div></code-block></response-element>
-</li>
-</ol><h3 data-sourcepos="44:1-44:37" style="text-align: justify">Ejemplo de Configuración Completa</h3><response-element _nghost-ng-c2098785608="" ng-version="0.0.0-PLACEHOLDER"><code-block _ngcontent-ng-c2098785608="" _nghost-ng-c387861846="" class="ng-tns-c387861846-48 ng-star-inserted"><div _ngcontent-ng-c387861846="" jslog='223238;track:impression;BardVeMetadataKey:[["r_4daec4a04e7b18cd","c_85e5f32e03267bf6",null,"rc_2c985c74bea78d45",null,null,"es",null,1,null,null,1,0]]'><div _ngcontent-ng-c387861846=""><div _ngcontent-ng-c387861846=""><pre _ngcontent-ng-c387861846=""><code _ngcontent-ng-c387861846="" data-sourcepos="46:1-56:51" data-test-id="code-content" role="text"><div style="text-align: justify">Switch# configure terminal</div><div style="text-align: justify">Switch(config)# feature vlan-dot1q-cos</div><div style="text-align: justify">Switch(config)# vlan 10</div><div style="text-align: justify">Switch(config)# name VLAN10</div><div style="text-align: justify">Switch(config)# vlan 10.10</div><div style="text-align: justify">Switch(config)# name SubVLAN10</div><div style="text-align: justify">Switch(config)# interface Ethernet1/1</div><div style="text-align: justify">Switch(config)# switchport mode trunk</div><div style="text-align: justify">Switch(config)# switchport trunk allowed vlan 10.10</div></code></pre></div></div></div></code-block></response-element><h3 data-sourcepos="58:1-58:31" style="text-align: justify">Consideraciones Importantes</h3><ul data-sourcepos="60:1-64:0">
-<li data-sourcepos="60:1-60:95">Compatibilidad: Asegúrate de que los dispositivos conectados sean compatibles con XVLANs.</li>
-<li data-sourcepos="61:1-61:115">Gestión de VLANs: Utiliza herramientas de gestión de red para visualizar y administrar la jerarquía de VLANs.</li>
-<li data-sourcepos="62:1-62:120">Protocolos de enrutamiento: Configura correctamente los protocolos de enrutamiento para que reconozcan las XVLANs.</li>
-<li data-sourcepos="63:1-64:0">Seguridad: Implementa medidas de seguridad adecuadas para proteger las XVLANs.</li>
-</ul><h3 data-sourcepos="65:1-65:31" style="text-align: justify">Ventajas de Utilizar XVLANs</h3><ul data-sourcepos="67:1-71:0">
-<li data-sourcepos="67:1-67:80">Flexibilidad: Permite una mayor flexibilidad en la segmentación de la red.</li>
-<li data-sourcepos="68:1-68:88">Escalabilidad: Facilita la expansión de la red al permitir crear nuevas sub-VLANs.</li>
-<li data-sourcepos="69:1-69:116">Gestión simplificada: Agrupa dispositivos con requisitos similares en sub-VLANs, lo que simplifica la gestión.</li>
-<li data-sourcepos="70:1-71:0">Aislamiento: Aumenta el aislamiento entre diferentes segmentos de la red.</li>
-</ul><h3 data-sourcepos="72:1-72:16" style="text-align: justify">Conclusiones</h3><p data-sourcepos="74:1-74:245" style="text-align: justify">Las XVLANs ofrecen una forma poderosa de segmentar aún más una red, proporcionando una mayor flexibilidad y control. Al seguir estos pasos y considerar las mejores prácticas, puedes implementar XVLANs de manera efectiva en tus switches Nexus 9k.</p><div class="separator" style="text-align: center"><iframe allowfullscreen="" class="BLOG_video_class" height="266" loading="lazy" src="https://www.youtube.com/embed/uW--KhRzdEk" width="480" youtube-src-id="uW--KhRzdEk"></iframe></div><br/><br/></div>
+
+<h2>Cómo funciona</h2>
+<ul>
+<li><b>VTEP (VXLAN Tunnel Endpoint):</b> el equipo que encapsula y desencapsula. En un Nexus es la interfaz lógica <code>nve1</code>, que toma su IP de una loopback.</li>
+<li><b>VNI (VXLAN Network Identifier):</b> el número del segmento. Cada VLAN local se asocia a un VNI, y lo que debe coincidir entre switches es el VNI, no el número de VLAN.</li>
+<li><b>Encapsulación:</b> la trama original va dentro de una cabecera VXLAN, luego UDP con puerto destino <b>4789</b>, luego IP (de VTEP a VTEP) y Ethernet. Son unos <b>50 bytes</b> extra, así que la red física necesita un MTU mayor.</li>
+<li><b>Underlay:</b> la red IP física que une los VTEP. Solo tiene que dar alcance entre sus loopbacks, con OSPF, IS-IS o BGP.</li>
+<li><b>Overlay:</b> los segmentos de capa 2 que viajan por los túneles.</li>
+</ul>
+
+<h2>Flood-and-learn o BGP EVPN</h2>
+<p>Hay dos formas de que los VTEP sepan a quién mandar cada trama:</p>
+<ul>
+<li><b>Flood-and-learn:</b> como un switch normal. El tráfico broadcast, unicast desconocido y multicast (BUM) se inunda a los otros VTEP, por multicast en el underlay o por copias unicast a una lista de vecinos (ingress replication). Las MAC se aprenden al ver el tráfico. Es simple, pero escala poco.</li>
+<li><b>BGP EVPN:</b> los VTEP se anuncian por BGP qué MAC e IP tienen detrás. Hay menos inundación, se descubren los vecinos solos y permite enrutamiento entre VNI en el propio leaf. Es lo que se usa en producción.</li>
+</ul>
+<p>Para aprender, empiezo con flood-and-learn y una lista fija de vecinos, que no necesita multicast ni BGP. Al final muestro qué cambia para pasar a EVPN.</p>
+
+<h2>El laboratorio</h2>
+<ul>
+<li><b>LEAF-1:</b> Nexus 9000, loopback0 10.10.10.1, Eth1/1 con 10.1.1.1/30 hacia LEAF-2.</li>
+<li><b>LEAF-2:</b> Nexus 9000, loopback0 10.10.10.2, Eth1/1 con 10.1.1.2/30.</li>
+<li><b>HOST-A:</b> 192.168.100.10 en LEAF-1 Eth1/10, VLAN 100.</li>
+<li><b>HOST-B:</b> 192.168.100.20 en LEAF-2 Eth1/10, VLAN 100.</li>
+<li><b>Segmento:</b> VLAN 100 asociada al VNI 10100 en los dos leaf.</li>
+</ul>
+<p>Se puede montar con la imagen virtual Nexus 9000v en EVE-NG, GNS3 o CML. Los comandos son de NX-OS 9.3 o más nuevo.</p>
+
+<h2>Paso 1: activar las funciones</h2>
+<pre>LEAF-1(config)# feature ospf
+LEAF-1(config)# feature nv overlay
+LEAF-1(config)# feature vn-segment-vlan-based</pre>
+<p><code>nv overlay</code> habilita la interfaz NVE y <code>vn-segment-vlan-based</code> permite asociar VLAN a VNI.</p>
+
+<h2>Paso 2: el underlay</h2>
+<pre>LEAF-1(config)# router ospf UNDERLAY
+LEAF-1(config-router)# router-id 10.10.10.1
+LEAF-1(config-router)# exit
+LEAF-1(config)# interface loopback0
+LEAF-1(config-if)# ip address 10.10.10.1/32
+LEAF-1(config-if)# ip router ospf UNDERLAY area 0.0.0.0
+LEAF-1(config-if)# exit
+LEAF-1(config)# interface ethernet1/1
+LEAF-1(config-if)# no switchport
+LEAF-1(config-if)# mtu 9216
+LEAF-1(config-if)# ip address 10.1.1.1/30
+LEAF-1(config-if)# ip ospf network point-to-point
+LEAF-1(config-if)# ip router ospf UNDERLAY area 0.0.0.0
+LEAF-1(config-if)# no shutdown</pre>
+<p>En LEAF-2, lo mismo con 10.10.10.2 y 10.1.1.2/30. El <code>mtu 9216</code> deja espacio de sobra para los 50 bytes de VXLAN. Antes de seguir, confirma que cada leaf llega a la loopback del otro:</p>
+<pre>LEAF-1# show ip ospf neighbors
+LEAF-1# ping 10.10.10.2 source 10.10.10.1</pre>
+<p>Si este ping no responde, el túnel nunca va a subir. El underlay es lo primero.</p>
+
+<h2>Paso 3: asociar la VLAN al VNI</h2>
+<pre>LEAF-1(config)# vlan 100
+LEAF-1(config-vlan)# name SERVIDORES
+LEAF-1(config-vlan)# vn-segment 10100</pre>
+
+<h2>Paso 4: la interfaz NVE (el VTEP)</h2>
+<pre>LEAF-1(config)# interface nve1
+LEAF-1(config-if-nve)# no shutdown
+LEAF-1(config-if-nve)# source-interface loopback0
+LEAF-1(config-if-nve)# member vni 10100
+LEAF-1(config-if-nve-vni)# ingress-replication protocol static
+LEAF-1(config-if-nve-vni-ingr-rep)# peer-ip 10.10.10.2</pre>
+<p>En LEAF-2, <code>peer-ip 10.10.10.1</code>. Con replicación estática, cada leaf manda una copia del tráfico BUM a cada IP de la lista. Con dos leaf es perfecto; con veinte ya conviene multicast o EVPN.</p>
+
+<h2>Paso 5: el puerto del host</h2>
+<pre>LEAF-1(config)# interface ethernet1/10
+LEAF-1(config-if)# switchport
+LEAF-1(config-if)# switchport mode access
+LEAF-1(config-if)# switchport access vlan 100
+LEAF-1(config-if)# no shutdown</pre>
+
+<h2>Verificar</h2>
+<p>Salidas de ejemplo; cambian un poco según la versión de NX-OS.</p>
+<pre>LEAF-1# show nve vni
+Interface VNI      Multicast-group   State Mode Type [BD/VRF]      Flags
+--------- -------- ----------------- ----- ---- ------------------ -----
+nve1      10100    UnicastStatic     Up    DP   L2 [100]
+
+LEAF-1# show nve peers
+Interface Peer-IP          State LearnType Uptime   Router-Mac
+--------- ---------------  ----- --------- -------- -----------------
+nve1      10.10.10.2       Up    DP        00:05:12 n/a</pre>
+<p><b>Mode DP</b> y <b>LearnType DP</b> significan que se aprende por el plano de datos, es decir, flood-and-learn. Con EVPN verías <b>CP</b> (plano de control).</p>
+<p>Ahora haz ping de HOST-A a HOST-B (192.168.100.20) y revisa la tabla MAC. La MAC de HOST-B debe aparecer aprendida por el túnel, apuntando a <code>nve1(10.10.10.2)</code>:</p>
+<pre>LEAF-1# show mac address-table vlan 100
+LEAF-1# show interface nve1</pre>
+
+<h2>El paso siguiente: BGP EVPN</h2>
+<p>Para pasar el mismo laboratorio a EVPN, cada leaf habla BGP con el otro usando la familia L2VPN EVPN, y la NVE deja de usar la lista fija. Las piezas clave en LEAF-1:</p>
+<pre>feature bgp
+nv overlay evpn
+
+router bgp 65000
+  router-id 10.10.10.1
+  neighbor 10.10.10.2
+    remote-as 65000
+    update-source loopback0
+    address-family l2vpn evpn
+      send-community
+      send-community extended
+
+evpn
+  vni 10100 l2
+    rd auto
+    route-target import auto
+    route-target export auto
+
+interface nve1
+  host-reachability protocol bgp
+  member vni 10100
+    ingress-replication protocol bgp</pre>
+<p>Antes de agregar <code>ingress-replication protocol bgp</code>, quita la replicación estática del VNI. Con más de dos leaf, lo normal es que los spine hagan de route reflector en vez de una malla completa de vecinos BGP.</p>
+
+<h2>Errores comunes</h2>
+<ul>
+<li><b>MTU corto en el underlay.</b> Los ping pequeños pasan y los paquetes grandes se pierden. Sube el MTU de todos los enlaces del underlay.</li>
+<li><b>La loopback no está en el underlay.</b> Si OSPF no anuncia la loopback del VTEP, el túnel no sube. Revisa con <code>show ip route 10.10.10.2</code>.</li>
+<li><b>VNI distinto en cada lado.</b> La VLAN puede tener otro número en cada leaf, pero el VNI debe ser el mismo.</li>
+<li><b>Lista de vecinos de un solo lado.</b> Con replicación estática, cada leaf debe tener la IP del otro.</li>
+<li><b>Mezclar modos.</b> Un mismo VNI no puede usar flood-and-learn en un leaf y EVPN en otro.</li>
+<li><b>Funciones del modelo.</b> Algunos modelos de Nexus 9000 piden ajustes extra, por ejemplo de TCAM, para ciertas funciones de VXLAN. Revisa la guía de VXLAN de tu modelo y versión.</li>
+</ul>
+
+<h2>Resumen</h2>
+<pre>feature nv overlay
+feature vn-segment-vlan-based
+vlan 100
+  vn-segment 10100
+interface nve1
+  no shutdown
+  source-interface loopback0
+  member vni 10100
+    ingress-replication protocol static
+      peer-ip 10.10.10.2
+show nve peers
+show nve vni</pre>
+<p>Más laboratorios de redes, Linux y virtualización en el canal <a href="https://www.youtube.com/@casmitpro">CASMITPro</a>.</p>
 {% endraw %}

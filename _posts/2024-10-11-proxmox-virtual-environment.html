@@ -6,15 +6,25 @@ last_modified_at: 2026-12-19 00:00:00 -0400
 permalink: /2024/10/proxmox-virtual-environment.html
 description: "Qué es Proxmox VE, qué necesitas para instalarlo y cómo dejarlo listo: repositorio sin suscripción, puente de red, primera máquina virtual, contenedor LXC y respaldos."
 labels: ["Linux"]
-image: "/assets/img/posts/proxmox-virtual-environment/topologia.png"
-thumb: "/assets/img/posts/proxmox-virtual-environment/topologia.png"
+image: "/assets/img/posts/proxmox-virtual-environment/laboratorio.jpg"
+thumb: "/assets/img/posts/proxmox-virtual-environment/laboratorio.jpg"
 snippet: "Proxmox VE es la plataforma que uso para mis laboratorios: une máquinas virtuales KVM y contenedores LXC en un panel web, es gratis y corre en casi cualquier PC con soporte de virtualización."
 ---
 {% raw %}
 <p><b>Proxmox Virtual Environment (Proxmox VE)</b> es la plataforma que uso para mis laboratorios de redes y servidores. Es un sistema basado en Debian que une dos tecnologías en un solo panel web: <b>KVM</b> para máquinas virtuales completas y <b>LXC</b> para contenedores livianos. Es software libre y gratis; la empresa detrás vive de las suscripciones de soporte, que son opcionales.</p>
 <p>En esta guía explico qué necesitas, cómo instalarlo y cómo dejarlo listo para trabajar, con la red, una máquina virtual, un contenedor y los respaldos.</p>
 
-<p><img alt="Topología del laboratorio: el servidor Proxmox conectado al router por enp1s0, con el puente vmbr0 y dos máquinas virtuales y un contenedor en la misma red" loading="lazy" src="/assets/img/posts/proxmox-virtual-environment/topologia.png" width="1200" height="630"></p>
+<p><img alt="Laboratorio de Proxmox VE en casa: el router 192.168.1.1, puerta de enlace y DHCP, conectado por enp1s0 al puente vmbr0 del servidor pve 192.168.1.50; en vmbr0 cuelgan la VM Ubuntu KVM 192.168.1.60, el contenedor LXC Debian 192.168.1.61 y la VM Windows KVM por DHCP, todos en 192.168.1.0/24" loading="lazy" src="/assets/img/posts/proxmox-virtual-environment/laboratorio.jpg" width="1344" height="756"></p>
+
+<h2>El laboratorio</h2>
+<ul>
+<li><b>Router de la casa:</b> 192.168.1.1, puerta de enlace y DHCP de la red 192.168.1.0/24.</li>
+<li><b>Servidor Proxmox (pve):</b> 192.168.1.50, conectado al router por su tarjeta enp1s0, con el puente vmbr0.</li>
+<li><b>VM Ubuntu (KVM):</b> 192.168.1.60.</li>
+<li><b>LXC Debian (contenedor):</b> 192.168.1.61.</li>
+<li><b>VM Windows (KVM):</b> toma su IP del DHCP del router.</li>
+</ul>
+<p>Todos quedan en la misma red que tus otros equipos de la casa, gracias a vmbr0.</p>
 
 <h2>Máquina virtual o contenedor</h2>
 <ul>
@@ -38,7 +48,7 @@ snippet: "Proxmox VE es la plataforma que uso para mis laboratorios: une máquin
 <li>Grábala en la USB con una herramienta como Balena Etcher o Rufus en modo DD.</li>
 <li>Arranca desde la USB y elige <b>Install Proxmox VE (Graphical)</b>.</li>
 <li>Elige el disco, el país y la zona horaria, y una contraseña fuerte para root.</li>
-<li>En la red, pon un nombre completo (por ejemplo <code>pve.lab.local</code>), la IP fija, la puerta de enlace y el DNS.</li>
+<li>En la red, pon un nombre completo (por ejemplo <code>pve.lab.local</code>), la IP fija (192.168.1.50/24), la puerta de enlace (192.168.1.1) y el DNS.</li>
 </ol>
 <p>Al terminar, el equipo reinicia y te muestra la dirección del panel: <code>https://IP-del-servidor:8006</code>. Entra con el usuario <code>root</code> y el realm <b>Linux PAM</b>. El navegador te avisará que el certificado no es de confianza; es normal, porque Proxmox genera uno propio.</p>
 
@@ -69,7 +79,7 @@ iface vmbr0 inet static
 <li>Pulsa <b>Create VM</b>. Dale un nombre y elige la ISO.</li>
 <li>En disco, usa el controlador <b>VirtIO SCSI single</b>; en red, el modelo <b>VirtIO</b>. Son los que mejor rinden.</li>
 <li>Asigna CPU y memoria según el sistema. Para un Ubuntu Server, 2 núcleos y 2 GB bastan.</li>
-<li>Inicia la máquina y abre la consola para instalar el sistema.</li>
+<li>Inicia la máquina y abre la consola para instalar el sistema. En el laboratorio, a la VM Ubuntu le doy la IP fija 192.168.1.60; la VM Windows la dejo en DHCP.</li>
 </ol>
 <p>Dentro de la máquina Linux, instala el agente de QEMU para que Proxmox vea su IP y pueda apagarla de forma limpia:</p>
 <pre>sudo apt install qemu-guest-agent
@@ -81,7 +91,7 @@ sudo systemctl enable --now qemu-guest-agent</pre>
 <pre>pveam update
 pveam available --section system
 pveam download local debian-12-standard_12.7-1_amd64.tar.zst</pre>
-<p>El nombre exacto de la plantilla cambia con cada versión; cópialo de lo que te muestre <code>pveam available</code>. También lo puedes hacer desde el panel, en <b>local</b>, <b>CT Templates</b>, <b>Templates</b>. Luego pulsa <b>Create CT</b>, elige la plantilla y conéctalo a vmbr0. Deja marcada la opción <b>Unprivileged container</b>, que es la más segura.</p>
+<p>El nombre exacto de la plantilla cambia con cada versión; cópialo de lo que te muestre <code>pveam available</code>. También lo puedes hacer desde el panel, en <b>local</b>, <b>CT Templates</b>, <b>Templates</b>. Luego pulsa <b>Create CT</b>, elige la plantilla y conéctalo a vmbr0. En la pestaña de red le pongo la IP 192.168.1.61/24 con puerta de enlace 192.168.1.1. Deja marcada la opción <b>Unprivileged container</b>, que es la más segura.</p>
 
 <h2>Snapshots y respaldos</h2>
 <ul>

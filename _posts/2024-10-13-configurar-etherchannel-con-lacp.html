@@ -1,0 +1,90 @@
+---
+layout: post
+title: "Configurar Etherchannel con LACP"
+date: 2024-10-13 23:21:00 -0400
+last_modified_at: 2025-06-26 00:33:42 -0400
+permalink: /2024/10/configurar-etherchannel-con-lacp.html
+description: "LCAP ( Link Aggregation Control Protocol) se utiliza para la agregación de enlaces entre múltiples nodos de red para aumentar el ancho de banda,…"
+labels: ["Redes"]
+image: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiz-_G0pwe6lqZb5MWMHqjgZu6aH8-AYYpoDC1JI9Zni513laFNdfZV1Wnd4W9MlAoUjeSQ6x92AHrftVIgGs7A5hMBlfzA2QdfCimc-5iohH46NVs9AizIDbXO2wLa7qTovPMnn0hAaB7SFhDTQCHEcIpJqiFFkCDNdYCuf78hBbCHv23Ft0hsXocrN9lH/w640-h314/LACP.png"
+thumb: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiz-_G0pwe6lqZb5MWMHqjgZu6aH8-AYYpoDC1JI9Zni513laFNdfZV1Wnd4W9MlAoUjeSQ6x92AHrftVIgGs7A5hMBlfzA2QdfCimc-5iohH46NVs9AizIDbXO2wLa7qTovPMnn0hAaB7SFhDTQCHEcIpJqiFFkCDNdYCuf78hBbCHv23Ft0hsXocrN9lH/w800-h500-p-k-no-nu/LACP.png"
+snippet: "LCAP ( Link Aggregation Control Protocol) se utiliza para la agregación de enlaces entre múltiples nodos de red para aumentar el ancho de banda, garantizar la redundancia y la disponibilidad. Los modos de configuración…"
+---
+{% raw %}
+<div class="separator" style="text-align: center"><a href="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiz-_G0pwe6lqZb5MWMHqjgZu6aH8-AYYpoDC1JI9Zni513laFNdfZV1Wnd4W9MlAoUjeSQ6x92AHrftVIgGs7A5hMBlfzA2QdfCimc-5iohH46NVs9AizIDbXO2wLa7qTovPMnn0hAaB7SFhDTQCHEcIpJqiFFkCDNdYCuf78hBbCHv23Ft0hsXocrN9lH/s629/LACP.png" imageanchor="1"><img alt="" height="314" loading="lazy" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiz-_G0pwe6lqZb5MWMHqjgZu6aH8-AYYpoDC1JI9Zni513laFNdfZV1Wnd4W9MlAoUjeSQ6x92AHrftVIgGs7A5hMBlfzA2QdfCimc-5iohH46NVs9AizIDbXO2wLa7qTovPMnn0hAaB7SFhDTQCHEcIpJqiFFkCDNdYCuf78hBbCHv23Ft0hsXocrN9lH/w640-h314/LACP.png" width="640"/></a></div><p>LCAP ( Link Aggregation Control Protocol) se utiliza para la agregación de enlaces entre múltiples nodos de red para aumentar el ancho de banda, garantizar la redundancia y la disponibilidad. </p><p>Los modos de configuración son los siguientes:</p><ul><li>Activo: Habilitado para iniciar negociaciones con otros puertos.</li><li>Pasivo: No puede iniciar negociaciones, pero si responde a las negociaciones generadas por otros puertos.</li></ul><p>La siguiente tabla sirve como resumen para entender mejor de qué manera se establece un Etherchannel:</p><div><figure class="aligncenter"><img alt="" class="wp-image-235" decoding="async" height="79" loading="lazy" sizes="(max-width: 324px) 100vw, 324px" src="https://nosololinux.es/wp-content/uploads/2019/09/tabla-lacp.jpg" srcset="https://nosololinux.es/wp-content/uploads/2019/09/tabla-lacp.jpg 324w, https://nosololinux.es/wp-content/uploads/2019/09/tabla-lacp-300x73.jpg 300w" width="324"/></figure></div><p>Como podemos observar, dos puertos que se encuentren en el modo de operación pasivo nunca formará un Etherchannel. En cambio, las combinaciones activo-activo y activo-pasivo si podrán formarlo.</p><ul><li><figure><img alt="" class="wp-image-236" data-id="236" data-link="https://nosololinux.es/?attachment_id=236#main" decoding="async" fetchpriority="high" height="134" loading="lazy" sizes="(max-width: 491px) 100vw, 491px" src="https://nosololinux.es/wp-content/uploads/2019/09/switches-LACP.jpg" srcset="https://nosololinux.es/wp-content/uploads/2019/09/switches-LACP.jpg 491w, https://nosololinux.es/wp-content/uploads/2019/09/switches-LACP-350x96.jpg 350w, https://nosololinux.es/wp-content/uploads/2019/09/switches-LACP-300x82.jpg 300w" width="491"/></figure></li></ul><p>Configuramos el switch A:</p><pre><code>SWITCH_A(config)#interface range fastEthernet 0/1-4
+SWITCH_A(config-if-range)#channel-group 1 mode active 
+SWITCH_A(config-if-range)#no shutdown 
+SWITCH_A(config-if-range)#exit
+
+SWITCH_A(config)#interface port-channel 1
+SWITCH_A(config-if)#switchport mode trunk 
+SWITCH_A(config-if)#exit</code></pre><p>Configuramos el switch B:</p><pre><code>SWITCH_B(config)#interface range fastEthernet 0/1-4
+SWITCH_B(config-if-range)#channel-group 1 mode active 
+SWITCH_B(config-if-range)#no shutdown 
+SWITCH_B(config-if-range)#exit
+
+SWITCH_B(config)#interface port-channel 1
+SWITCH_B(config-if)#switchport mode trunk 
+SWITCH_B(config-if)#exit</code></pre><p>Podemos comprobar que el Etherchannel se ha configurado correctamente introduciendo el siguiente comando en los switches: show etherchannel summary</p><pre><code>SWITCH_A#sh etherchannel summary 
+Flags:  D - down        P - in port-channel
+        I - stand-alone s - suspended
+        H - Hot-standby (LACP only)
+        R - Layer3      S - Layer2
+        U - in use      f - failed to allocate aggregator
+        u - unsuitable for bundling
+        w - waiting to be aggregated
+        d - default port
+
+
+Number of channel-groups in use: 1
+Number of aggregators:           1
+
+Group  Port-channel  Protocol    Ports
+------+-------------+-----------+----------------------------------------------
+
+1      Po1(SU)           LACP   Fa0/1(P) Fa0/2(P) Fa0/3(P) Fa0/4(P) </code></pre><pre><code>SWITCH_B#sh etherc summary 
+Flags:  D - down        P - in port-channel
+        I - stand-alone s - suspended
+        H - Hot-standby (LACP only)
+        R - Layer3      S - Layer2
+        U - in use      f - failed to allocate aggregator
+        u - unsuitable for bundling
+        w - waiting to be aggregated
+        d - default port
+
+
+Number of channel-groups in use: 1
+Number of aggregators:           1
+
+Group  Port-channel  Protocol    Ports
+------+-------------+-----------+----------------------------------------------
+
+1      Po1(SU)           LACP   Fa0/1(P) Fa0/2(P) Fa0/3(P) Fa0/4(P) </code></pre><p>Con el comando anterior podemos verificar que el Etherchannel está formado con los puertos del 1 al 4 de cada switch y que están funcionando correctamente.</p><p>Otro comando interesante sería el siguiente: show etherchannel port-channel</p><pre><code>SWITCH_A#show etherchannel port-channel
+                Channel-group listing:
+                ----------------------
+
+Group: 1
+----------
+                Port-channels in the group:
+                ---------------------------
+
+Port-channel: Po1    (Primary Aggregator)
+------------
+
+Age of the Port-channel   = 00d:00h:11m:27s
+Logical slot/port   = 2/1       Number of ports = 4
+GC                  = 0x00000000      HotStandBy port = null
+Port state          = Port-channel 
+Protocol            =   LACP
+Port Security       = Disabled
+
+Ports in the Port-channel:
+
+Index   Load   Port     EC state        No of bits
+------+------+------+------------------+-----------
+  0     00     Fa0/2    Active             0
+  0     00     Fa0/3    Active             0
+  0     00     Fa0/4    Active             0
+  0     00     Fa0/1    Active             0
+Time since last port bundled:    00d:00h:06m:04s    Fa0/1</code></pre><p>En la salida de dicho comando se mostrarán los port-channel que hay creados, que protocolo se está utilizando en cada uno de ellos, el estado de sus puertos….</p><p><br/></p><p><a href="https://nosololinux.es/configurar-portchannel-etherchannel-con-lacp/">Configurar Etherchannel con LACP | nosololinux</a></p>
+{% endraw %}

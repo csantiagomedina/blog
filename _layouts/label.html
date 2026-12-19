@@ -1,0 +1,13 @@
+---
+layout: default
+---
+{%- assign lista = site.posts | where_exp: "p", "p.labels contains page.label" -%}
+<div class="container layout" id="content-wrapper">
+  <main id="main-wrapper" tabindex="-1">
+    <div class="notice">Mostrando entradas con la etiqueta <b>{{ page.label }}</b>. <a href="{{ site.baseurl }}/">Mostrar todas las entradas</a></div>
+    <div class="post-grid" id="post-grid">
+      {%- for post in lista %}{% include card.html post=post %}{% endfor %}
+    </div>
+  </main>
+  {% include sidebar.html %}
+</div>

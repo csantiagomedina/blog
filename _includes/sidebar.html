@@ -1,0 +1,35 @@
+<aside class="side" id="sidebar-wrapper">
+  <div class="widget LinkList" id="LinkList75">
+    <h3 class="title">Redes Sociales</h3>
+    <ul class="social-list">
+      <li class="linkedin"><a href="https://www.linkedin.com/in/csantiagomedina/" title="linkedin" rel="noopener" target="_blank"><i class="fab fa-linkedin"></i></a></li>
+      <li class="facebook"><a href="https://www.facebook.com/CASMITPro" title="facebook" rel="noopener" target="_blank"><i class="fab fa-facebook"></i></a></li>
+      <li class="twitter"><a href="https://twitter.com/CASMITPro" title="twitter" rel="noopener" target="_blank"><i class="fab fa-twitter"></i></a></li>
+      <li class="instagram"><a href="https://www.instagram.com/casmitpro/" title="instagram" rel="noopener" target="_blank"><i class="fab fa-instagram"></i></a></li>
+      <li class="youtube"><a href="https://www.youtube.com/@casmitpro?sub_confirmation=1" title="youtube" rel="noopener" target="_blank"><i class="fab fa-youtube"></i></a></li>
+    </ul>
+  </div>
+  <div class="widget HTML" id="HTML1">
+    <h3 class="title">Suscríbete</h3>
+    <div class="widget-content">
+      <div class="videoWrapper"><iframe src="https://www.youtube.com/embed/videoseries?list=PLDDHhmf-jYUs" title="Últimos videos de CASMITPro (YouTube)" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+      <div class="subscribeWrapper"><a href="https://www.youtube.com/@casmitpro?sub_confirmation=1" target="_blank" rel="noopener" class="subscribeButton"><i class="fab fa-youtube"></i> Suscríbete a CASMITPro</a></div>
+    </div>
+  </div>
+  <div class="widget PopularPosts" id="PopularPosts1">
+    <h3 class="title">Más recientes</h3>
+    <div class="widget-content">
+      <ul class="pop-list">
+        {%- for p in site.posts limit:5 %}
+        <li>
+          <a class="pop-img" href="{{ p.url | relative_url }}">{% if p.thumb and p.thumb != "" %}<img alt="{{ p.title | escape }}" src="{{ p.thumb }}" height="120" width="160" loading="lazy">{% endif %}</a>
+          <div>
+            <a class="pop-title" href="{{ p.url | relative_url }}">{{ p.title }}</a>
+            <span class="date">{% include fecha.html d=p.date %}</span>
+          </div>
+        </li>
+        {%- endfor %}
+      </ul>
+    </div>
+  </div>
+</aside>

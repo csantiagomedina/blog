@@ -1,0 +1,29 @@
+---
+layout: post
+title: "Investigar IP de Equipos en tu Switch L2"
+date: 2024-10-13 23:15:00 -0400
+last_modified_at: 2025-06-26 00:29:40 -0400
+permalink: /2024/10/investigar-ip-de-equipos-en-tu-switch-l2.html
+description: "Es muy probable que en alguna ocasión necesitemos averiguar qué IP tiene un determinado equipo que está conectado a un puerto de nuestro switch. Para ello…"
+labels: ["Redes"]
+image: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhLU5LWst7q2jmVZtvSADVhcO8ifWIqkHRQ-uU2k3ocM6kBktQYRT_vUKYYd_bBdUARjmjWTriE37BIT7JsAb3x9VXmpjSzGkFv7WBFQLOMAGDe8Ewo4-QwpF-rNG9HvwZ7y0bK3ml_z3wq6kMv0Ifu0MOBhlMBCwePyYHjnPdCLWCV8eV2mM4uvaX-yqXm/w640-h262/R.png"
+thumb: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhLU5LWst7q2jmVZtvSADVhcO8ifWIqkHRQ-uU2k3ocM6kBktQYRT_vUKYYd_bBdUARjmjWTriE37BIT7JsAb3x9VXmpjSzGkFv7WBFQLOMAGDe8Ewo4-QwpF-rNG9HvwZ7y0bK3ml_z3wq6kMv0Ifu0MOBhlMBCwePyYHjnPdCLWCV8eV2mM4uvaX-yqXm/w800-h500-p-k-no-nu/R.png"
+snippet: "Es muy probable que en alguna ocasión necesitemos averiguar qué IP tiene un determinado equipo que está conectado a un puerto de nuestro switch. Para ello haremos uso del comando « ip device tracking » el cual…"
+---
+{% raw %}
+<div class="separator" style="text-align: center"><a href="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhLU5LWst7q2jmVZtvSADVhcO8ifWIqkHRQ-uU2k3ocM6kBktQYRT_vUKYYd_bBdUARjmjWTriE37BIT7JsAb3x9VXmpjSzGkFv7WBFQLOMAGDe8Ewo4-QwpF-rNG9HvwZ7y0bK3ml_z3wq6kMv0Ifu0MOBhlMBCwePyYHjnPdCLWCV8eV2mM4uvaX-yqXm/s1500/R.png" imageanchor="1"><img alt="" height="262" loading="lazy" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhLU5LWst7q2jmVZtvSADVhcO8ifWIqkHRQ-uU2k3ocM6kBktQYRT_vUKYYd_bBdUARjmjWTriE37BIT7JsAb3x9VXmpjSzGkFv7WBFQLOMAGDe8Ewo4-QwpF-rNG9HvwZ7y0bK3ml_z3wq6kMv0Ifu0MOBhlMBCwePyYHjnPdCLWCV8eV2mM4uvaX-yqXm/w640-h262/R.png" width="640"/></a></div><br/>Es muy probable que en alguna ocasión necesitemos averiguar qué IP tiene un determinado equipo que está conectado a un puerto de nuestro switch.<p>Para ello haremos uso del comando «ip device tracking» el cual activaremos dentro de la interfaz donde esté conectado el equipo del que queremos conocer su IP.</p><p>Por ejemplo, si tenemos un PC conectado en el puerto int f 0/1 de nuestro switch y queremos saber su dirección IP configuraremos dicha interfaz para poder recopilar esta información con el siguiente comando «ip device tracking max 10«:</p><pre><code>switch(config)#int f0/1
+switch(config-if)#ip device tracking max 10
+switch(config-if)#end</code></pre><p>Esperamos unos 15 segundos y procedemos a realizar la consulta donde podremos observar la dirección IP del equipo que estábamos buscando:</p><pre><code>switch#show ip device tracking all
+Global IP Device Tracking for clients = Enabled
+Global IP Device Tracking Probe Count = 3
+Global IP Device Tracking Probe Interval = 30
+Global IP Device Tracking Probe Delay Interval = 0
+-----------------------------------------------------------------------------------------------
+  IP Address    MAC Address   Vlan  Interface           Probe-Timeout      State    Source
+-----------------------------------------------------------------------------------------------
+192.168.1.57   a8f3.f1a2.2d1a 1    FastEthernet0/1        30              ACTIVE   ARP
+
+Total number interfaces enabled: 1
+Enabled interfaces:
+  Fa0/1</code></pre><p>Nota: Dependiendo del modelo de switch o versión del IOS es posible que no esté disponible este comando.</p>
+{% endraw %}

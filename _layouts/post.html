@@ -1,0 +1,54 @@
+---
+layout: default
+body_class: item
+---
+{%- assign label = page.labels.first -%}
+<div class="container layout" id="content-wrapper">
+  <main id="main-wrapper" tabindex="-1">
+    <article class="post-single">
+      <nav class="crumbs"><a href="{{ site.baseurl }}/">Inicio</a>{% if label %}<span>/</span><a href="{{ site.baseurl }}/search/label/{{ label }}">{{ label }}</a>{% endif %}</nav>
+      <h1 class="post-title">{{ page.title }}</h1>
+      <div class="meta">
+        <span><i class="fas fa-user"></i> CASMITPro</span>
+        <span><i class="far fa-clock"></i> {% include fecha.html d=page.date %}</span>
+        <span id="read-time"></span>
+      </div>
+      <div class="post-body" id="post-body">{{ content }}</div>
+      {%- if page.labels and page.labels.size > 0 %}
+      <div class="post-labels">{% for l in page.labels %}<a href="{{ site.baseurl }}/search/label/{{ l }}" rel="tag">{{ l }}</a>{% endfor %}</div>
+      {%- endif %}
+      {%- assign u = site.url | append: page.url -%}
+      <div class="share">
+        <span>compartir:</span>
+        <a class="s-fb" href="https://www.facebook.com/sharer.php?u={{ u | url_encode }}" rel="nofollow noopener" target="_blank" title="Facebook"><i class="fab fa-facebook-f"></i></a>
+        <a class="s-tw" href="https://twitter.com/intent/tweet?url={{ u | url_encode }}&text={{ page.title | url_encode }}" rel="nofollow noopener" target="_blank" title="X / Twitter"><i class="fab fa-twitter"></i></a>
+        <a class="s-in" href="https://www.linkedin.com/shareArticle?url={{ u | url_encode }}" rel="nofollow noopener" target="_blank" title="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+        <a class="s-wa" href="https://api.whatsapp.com/send?text={{ page.title | append: ' | ' | append: u | url_encode }}" rel="nofollow noopener" target="_blank" title="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+        <a class="s-pi" href="https://www.pinterest.com/pin/create/button/?url={{ u | url_encode }}&description={{ page.title | url_encode }}" rel="nofollow noopener" target="_blank" title="Pinterest"><i class="fab fa-pinterest-p"></i></a>
+        <a class="s-em" href="mailto:?subject={{ page.title | url_encode }}&body={{ u | url_encode }}" rel="nofollow" title="Email"><i class="far fa-envelope"></i></a>
+      </div>
+      <div class="post-nav">
+        {%- if page.previous %}<a class="prev" href="{{ page.previous.url | relative_url }}">&#8592; Anterior</a>{% endif %}
+        {%- if page.next %}<a class="next" href="{{ page.next.url | relative_url }}">Siguiente &#8594;</a>{% endif %}
+      </div>
+      {%- assign rel = site.posts | where_exp: "p", "p.labels contains label" -%}
+      <section class="related">
+        <h3 class="sec-title">Te puede interesar</h3>
+        <div class="related-grid" id="related">
+          {%- assign n = 0 -%}
+          {%- for p in rel -%}{%- if p.url != page.url and n < 3 -%}{%- assign n = n | plus: 1 -%}
+          <a class="rel-item" href="{{ p.url | relative_url }}">{% if p.thumb and p.thumb != "" %}<img src="{{ p.thumb }}" alt="{{ p.title | escape }}" loading="lazy">{% endif %}<span>{{ p.title }}</span></a>
+          {%- endif -%}{%- endfor -%}
+        </div>
+      </section>
+      <section class="comments-wrap" id="comments">
+        {%- if site.giscus.repo != "" %}
+        <script src="https://giscus.app/client.js" data-repo="{{ site.giscus.repo }}" data-repo-id="{{ site.giscus.repo_id }}" data-category="{{ site.giscus.category }}" data-category-id="{{ site.giscus.category_id }}" data-mapping="pathname" data-strict="0" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-theme="preferred_color_scheme" data-lang="es" data-loading="lazy" crossorigin="anonymous" async></script>
+        {%- else %}
+        <div class="notice">Los comentarios se activan pronto. Mientras tanto, escríbenos por los canales de la <a href="{{ site.baseurl }}/p/contacto.html">página de contacto</a>.</div>
+        {%- endif %}
+      </section>
+    </article>
+  </main>
+  {% include sidebar.html %}
+</div>

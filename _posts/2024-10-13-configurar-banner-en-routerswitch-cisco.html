@@ -1,0 +1,26 @@
+---
+layout: post
+title: "Configurar banner en Router/Switch Cisco"
+date: 2024-10-13 23:00:00 -0400
+last_modified_at: 2025-06-26 00:29:40 -0400
+permalink: /2024/10/configurar-banner-en-routerswitch-cisco.html
+description: "Para configurar un banner o mensaje de advertencia cuando queremos logarnos en un equipo debemos introducir el siguiente comando: Switch(config)#banner…"
+labels: ["Redes"]
+image: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiI-nW6jpUqvQGAT7LVo-lhYGv4Zb61F84vzuwHfF_gtd_TZ2ef5Ix0w_grh8oQMbXyzrAqJn_tUyPJJxjTlPWt-vehZha1bOgFqUjdydmdgSFsbA0JnUBpmYzS49iSRbnQ1tUC5YXjYI0D3NmBY_rBvqrSYMAnUYM7qFINWD4xgFOIgE-Ss6gwBNU6CIY6/w640-h376/Banner.png"
+thumb: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiI-nW6jpUqvQGAT7LVo-lhYGv4Zb61F84vzuwHfF_gtd_TZ2ef5Ix0w_grh8oQMbXyzrAqJn_tUyPJJxjTlPWt-vehZha1bOgFqUjdydmdgSFsbA0JnUBpmYzS49iSRbnQ1tUC5YXjYI0D3NmBY_rBvqrSYMAnUYM7qFINWD4xgFOIgE-Ss6gwBNU6CIY6/w800-h500-p-k-no-nu/Banner.png"
+snippet: "Para configurar un banner o mensaje de advertencia cuando queremos logarnos en un equipo debemos introducir el siguiente comando: Switch(config)#banner motd Z Enter TEXT message. End with the character 'Z'.…"
+---
+{% raw %}
+<div class="separator" style="text-align: center"><a href="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiI-nW6jpUqvQGAT7LVo-lhYGv4Zb61F84vzuwHfF_gtd_TZ2ef5Ix0w_grh8oQMbXyzrAqJn_tUyPJJxjTlPWt-vehZha1bOgFqUjdydmdgSFsbA0JnUBpmYzS49iSRbnQ1tUC5YXjYI0D3NmBY_rBvqrSYMAnUYM7qFINWD4xgFOIgE-Ss6gwBNU6CIY6/s742/Banner.png"><img alt="" height="376" loading="lazy" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiI-nW6jpUqvQGAT7LVo-lhYGv4Zb61F84vzuwHfF_gtd_TZ2ef5Ix0w_grh8oQMbXyzrAqJn_tUyPJJxjTlPWt-vehZha1bOgFqUjdydmdgSFsbA0JnUBpmYzS49iSRbnQ1tUC5YXjYI0D3NmBY_rBvqrSYMAnUYM7qFINWD4xgFOIgE-Ss6gwBNU6CIY6/w640-h376/Banner.png" width="640"/></a></div><div><br/></div>Para configurar un banner o mensaje de advertencia cuando queremos logarnos en un equipo debemos introducir el siguiente comando:<pre><code>Switch(config)#banner motd Z
+Enter TEXT message.  End with the character 'Z'.
+######################################################################################################
+
+        IMPORTANTE: ACCESO RESTRINGIDO!!!
+
+        Si no dispone de autorizacion para gestionar este equipo desconectese inmediatamente.
+
+        IPCONFIG.ES
+
+######################################################################################################
+Z</code></pre><p>Al introducir el commando «Switch(config)#banner motd Z» estamos indicando que el banner o mensaje de advertencia comenzará a partir de la letra «Z» y que finalizará igualmente con la misma letra «Z».</p><p>Este delimitador se puede aplicar con cualquier otra letra del abecedario, el resto del mensaje puede ser personalizado como mejor se ajuste a las necesidades de la red o la empresa.</p><p>Como podéis observar es muy sencillo configurar una pequeña advertencia para aquellos curiosos que quieran conectarse a un equipo de nuestra red sin tener acceso legal a ellos.</p><p><br/></p><p><a href="https://nosololinux.es/configurar-un-banner-en-router-switch-cisco/">Configurar un banner en router/switch Cisco | nosololinux</a></p>
+{% endraw %}

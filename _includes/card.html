@@ -1,0 +1,23 @@
+{%- assign p = include.post -%}
+<article class="card">
+  <div class="card-img">
+    <a class="img-link" aria-label="{{ p.title | escape }}" href="{{ p.url | relative_url }}">
+      {%- if p.thumb and p.thumb != "" %}
+      <img alt="{{ p.title | escape }}" src="{{ p.thumb }}" height="500" width="800" loading="lazy">
+      {%- else %}
+      <span class="ph"><i class="fas fa-microchip"></i></span>
+      {%- endif %}
+    </a>
+    {%- if p.labels and p.labels.size > 0 %}
+    <a class="tag" href="{{ site.baseurl }}/search/label/{{ p.labels.first }}">{{ p.labels.first }}</a>
+    {%- endif %}
+  </div>
+  <div class="card-body">
+    <h2 class="card-title"><a href="{{ p.url | relative_url }}">{{ p.title }}</a></h2>
+    <p class="card-snippet">{{ p.snippet }}</p>
+    <div class="card-foot">
+      <span><i class="far fa-clock"></i> {% include fecha.html d=p.date %}</span>
+      <a class="more" href="{{ p.url | relative_url }}">Leer <i class="fas fa-arrow-right"></i></a>
+    </div>
+  </div>
+</article>

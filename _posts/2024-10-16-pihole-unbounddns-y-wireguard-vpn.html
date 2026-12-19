@@ -1,0 +1,55 @@
+---
+layout: post
+title: "PiHole-UnboundDNS y WireGuard-VPN."
+date: 2024-10-16 22:47:00 -0400
+last_modified_at: 2025-06-26 00:33:41 -0400
+permalink: /2024/10/pihole-unbounddns-y-wireguard-vpn.html
+description: "Pi-hole , Unbound DNS , y WireGuard VPN son herramientas poderosas que, cuando se combinan, pueden ofrecer una solución completa para el control y…"
+labels: ["Linux"]
+image: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgfjtoiWoQdF0CCv53g3anDKjjotwrwy8iJ5yArd8gN0Dako5QPgS3DA0qNxkqT4eFUDLqSMvTKZ-IAF2ivjualOwcOmnDTzarePD2oFnqkctmlXlUrKFWx09m1pJtOjTFBX9R8AvVMgNF3cFINNaNezi6KVuM3rBYFAoHxH7coXxYZPufhyWdZP6K81lDX/w663-h335/sddefault.jpg"
+thumb: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgfjtoiWoQdF0CCv53g3anDKjjotwrwy8iJ5yArd8gN0Dako5QPgS3DA0qNxkqT4eFUDLqSMvTKZ-IAF2ivjualOwcOmnDTzarePD2oFnqkctmlXlUrKFWx09m1pJtOjTFBX9R8AvVMgNF3cFINNaNezi6KVuM3rBYFAoHxH7coXxYZPufhyWdZP6K81lDX/w800-h500-p-k-no-nu/sddefault.jpg"
+snippet: "Pi-hole , Unbound DNS , y WireGuard VPN son herramientas poderosas que, cuando se combinan, pueden ofrecer una solución completa para el control y privacidad de la red. En este artículo, te explicaré cómo puedes…"
+---
+{% raw %}
+<b><div class="separator" style="text-align: center"><a href="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgfjtoiWoQdF0CCv53g3anDKjjotwrwy8iJ5yArd8gN0Dako5QPgS3DA0qNxkqT4eFUDLqSMvTKZ-IAF2ivjualOwcOmnDTzarePD2oFnqkctmlXlUrKFWx09m1pJtOjTFBX9R8AvVMgNF3cFINNaNezi6KVuM3rBYFAoHxH7coXxYZPufhyWdZP6K81lDX/s640/sddefault.jpg" imageanchor="1"><img alt="" height="335" loading="lazy" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgfjtoiWoQdF0CCv53g3anDKjjotwrwy8iJ5yArd8gN0Dako5QPgS3DA0qNxkqT4eFUDLqSMvTKZ-IAF2ivjualOwcOmnDTzarePD2oFnqkctmlXlUrKFWx09m1pJtOjTFBX9R8AvVMgNF3cFINNaNezi6KVuM3rBYFAoHxH7coXxYZPufhyWdZP6K81lDX/w663-h335/sddefault.jpg" width="663"/></a></div><br/>Pi-hole</b>, <b>Unbound
+DNS</b>, y <b>WireGuard VPN</b> son herramientas poderosas que, cuando se
+combinan, pueden ofrecer una solución completa para el control y privacidad de
+la red. En este artículo, te explicaré cómo puedes integrarlas para mejorar la
+seguridad, el control del tráfico y la privacidad de las conexiones de internet
+en tu red.<p><b>1. ¿Qué es
+Pi-hole?<o:p></o:p></b></p><p><b>Pi-hole</b> es una
+solución de bloqueo de anuncios a nivel de red, diseñada para ser utilizada
+como un servidor DNS. Funciona interceptando las solicitudes DNS y bloqueando
+aquellas que provienen de dominios de anuncios, rastreo o malware. Esto
+significa que cualquier dispositivo conectado a tu red no verá anuncios ni será
+rastreado, ya que Pi-hole evita que esas conexiones lleguen a los servidores
+correspondientes.<o:p></o:p></p><p><b>2. ¿Qué es
+Unbound DNS?<o:p></o:p></b></p><p><b>Unbound</b> es un
+servidor DNS recursivo y "autónomo", lo que significa que puede
+resolver nombres de dominio sin depender de terceros. Es una opción excelente
+para aquellos que buscan mayor privacidad y control sobre el tráfico DNS, ya
+que resuelve las consultas directamente desde los servidores raíz en lugar de
+utilizar servidores DNS de terceros como Google o Cloudflare.<o:p></o:p></p><p>Unbound es particularmente útil en combinación
+con Pi-hole, porque le permite a Pi-hole realizar consultas DNS de forma
+privada y segura, sin que terceras partes puedan registrar esas consultas.<o:p></o:p></p><p><b>3. ¿Qué es
+WireGuard VPN?<o:p></o:p></b></p><p><b>WireGuard VPN</b> es un protocolo VPN rápido, eficiente y seguro. Su simplicidad y
+velocidad lo hacen una excelente opción para quienes buscan conectarse de forma
+remota a una red de manera segura o proteger su tráfico de internet mientras
+están fuera de casa. Con WireGuard, puedes redirigir todo tu tráfico de red a
+través de tu propia red privada, incluyendo el filtrado de anuncios y la
+privacidad DNS si lo combinas con Pi-hole y Unbound.<o:p></o:p></p><p><b>4. ¿Por qué
+combinar Pi-hole, Unbound DNS y WireGuard VPN?<o:p></o:p></b></p><p>La combinación de estas tres herramientas te
+proporciona un control absoluto sobre la privacidad y seguridad de tu red:<o:p></o:p></p><ul type="disc">
+<li><b>Pi-hole</b> bloquea los anuncios y rastreadores a
+     nivel de DNS, proporcionando una experiencia de navegación más limpia.<o:p></o:p></li>
+<li><b>Unbound DNS</b>
+     resuelve las solicitudes DNS de manera directa, sin depender de terceros,
+     protegiendo tus consultas DNS de ser registradas.<o:p></o:p></li>
+<li><b>WireGuard VPN</b>
+     asegura tus conexiones y redirige todo el tráfico a través de tu red
+     local, asegurando que el bloqueo de anuncios de Pi-hole y la privacidad de
+     Unbound se apliquen incluso cuando estás fuera de casa.<o:p></o:p></li>
+</ul><p>En resumen, estarás filtrando los anuncios y
+protegiendo tus consultas DNS tanto en casa como cuando estés en redes
+externas.<o:p></o:p></p><p>Enlace a GitHub <a href="https://github.com/TecnologyCASM/PiholeDNS-WG">PiholeDNS-WG</a></p><br/><br/><br/><br/><div><br/></div><div><br/></div><div><br/></div><div><br/></div><div><br/></div><div><br/></div><div><br/></div><div><br/></div><div><br/></div><div><br/></div><div><br/></div><div><br/></div><div><br/></div><div><br/></div><div><br/></div><div><br/></div><div><br/></div><div class="separator" style="text-align: center"><iframe allowfullscreen="" class="BLOG_video_class" height="364" loading="lazy" src="https://www.youtube.com/embed/u9VKhBioclI" width="438" youtube-src-id="u9VKhBioclI"></iframe></div><br/><div><br/></div>
+{% endraw %}

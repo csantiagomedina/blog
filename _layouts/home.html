@@ -1,0 +1,31 @@
+---
+layout: default
+---
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="hero-text">
+      <span class="eyebrow">tutoriales &#183; guias &#183; laboratorios</span>
+      <h1 class="hero-title">Domina <span class="grad">redes, Linux y Cisco</span> paso a paso</h1>
+      <p class="hero-sub">Guias practicas y claras para profesionales y estudiantes de tecnologia. Aprende, configura y mejora tu infraestructura.</p>
+    </div>
+    <div class="term">
+      <div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+      <div class="term-body">
+        <p><span class="prompt">casm@tecnology:~$</span> whoami</p>
+        <p class="out">CASMITPro - redes, Linux y tecnologia</p>
+        <p><span class="prompt">casm@tecnology:~$</span> ls ./temas</p>
+        <p class="out">redes/  linux/  cisco/  seguridad/</p>
+        <p><span class="prompt">casm@tecnology:~$</span> aprender --ahora<span class="cursor"></span></p>
+      </div>
+    </div>
+  </div>
+</section>
+<div class="container layout" id="content-wrapper">
+  <main id="main-wrapper" tabindex="-1">
+    <div class="sec-head"><h2>Ultimas publicaciones</h2></div>
+    <div class="post-grid" id="post-grid">
+      {%- for post in site.posts %}{% include card.html post=post %}{% endfor %}
+    </div>
+  </main>
+  {% include sidebar.html %}
+</div>

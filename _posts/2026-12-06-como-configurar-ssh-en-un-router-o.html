@@ -1,0 +1,50 @@
+---
+layout: post
+title: "Cómo configurar SSH en un router o switch Cisco paso a paso"
+date: 2026-12-06 22:11:48 -0400
+last_modified_at: 2026-12-06 22:15:35 -0400
+permalink: /2026/12/como-configurar-ssh-en-un-router-o.html
+description: "Telnet envía todo en texto plano, incluida tu contraseña. SSH cifra la conexión, y por eso es la forma recomendada de administrar un router o switch Cisco…"
+labels: ["Redes"]
+image: "https://i.ytimg.com/vi/ADeVXf3fNGE/hqdefault.jpg"
+thumb: "https://i.ytimg.com/vi/ADeVXf3fNGE/hqdefault.jpg"
+snippet: "Telnet envía todo en texto plano, incluida tu contraseña. SSH cifra la conexión, y por eso es la forma recomendada de administrar un router o switch Cisco de forma remota. En esta guía lo activas en 4 pasos y lo…"
+---
+{% raw %}
+<p>Telnet envía todo en texto plano, incluida tu contraseña. <b>SSH</b> cifra la conexión, y por eso es la forma recomendada de administrar un router o switch Cisco de forma remota. En esta guía lo activas en 4 pasos y lo verificas.</p>
+<div>
+<div>
+<iframe allowfullscreen="" loading="lazy" src="https://www.youtube.com/embed/ADeVXf3fNGE" title="SSH en Cisco: acceso remoto seguro paso a paso"></iframe>
+</div>
+</div>
+<h2>Antes de empezar</h2>
+<ul>
+<li>Un router o switch Cisco con una imagen que soporte cifrado (K9).</li>
+<li>Una IP configurada en una interfaz para llegar al equipo.</li>
+<li>Acceso a la consola para la primera configuración.</li>
+</ul>
+<h2>Paso 1: nombre del equipo y dominio</h2>
+<p>SSH necesita un nombre de host y un dominio para generar las claves.</p>
+<pre>Router(config)# hostname R1
+R1(config)# ip domain-name casmitpro.com.do</pre>
+<h2>Paso 2: claves RSA y SSH versión 2</h2>
+<pre>R1(config)# crypto key generate rsa modulus 2048
+R1(config)# ip ssh version 2</pre>
+<p>Usa 2048 bits como mínimo. La versión 2 de SSH es más segura que la 1.</p>
+<h2>Paso 3: usuario local y líneas VTY</h2>
+<pre>R1(config)# username admin secret TuClaveSegura
+R1(config)# line vty 0 4
+R1(config-line)# login local</pre>
+<p>Cambia <code>TuClaveSegura</code> por una contraseña propia y larga. Con <code>secret</code> queda guardada de forma cifrada.</p>
+<h2>Paso 4: permitir solo SSH</h2>
+<pre>R1(config-line)# transport input ssh
+R1(config-line)# end</pre>
+<p>Con esto el equipo rechaza Telnet y acepta solo SSH.</p>
+<h2>Verificar y guardar</h2>
+<pre>R1# show ip ssh
+R1# copy running-config startup-config</pre>
+<p><code>show ip ssh</code> debe indicar que SSH está habilitado y en versión 2. Guarda siempre con <code>copy running-config startup-config</code> para no perder la configuración al reiniciar.</p>
+<h2>Versión corta</h2>
+<p>¿Prefieres algo rápido? Mira el <a href="https://youtube.com/shorts/LyzF3s2o17s">Short de 30 segundos</a>.</p>
+<p>Más tutoriales de redes, Linux y virtualización en el canal <a href="https://www.youtube.com/@casmitpro">CASMITPro</a>. Síguenos en Facebook e Instagram: <b>@CASMITPro</b>.</p>
+{% endraw %}

@@ -4,6 +4,8 @@
 <head>
   <meta charset="utf-8">
   <meta content="width=device-width, initial-scale=1" name="viewport">
+  {%- if site.giscus.repo != "" %}{% assign gs = " https://giscus.app" %}{% else %}{% assign gs = "" %}{% endif %}
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-qbtErbs8qxGTnln0dhzh9IXp4xhGPH6Dzn2SDN0XnkY='{{ gs }}; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; frame-src https://www.youtube.com https://www.youtube-nocookie.com{{ gs }}; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
   <meta content="#f6f7f9" name="theme-color">
   <script>(function(){try{var m=localStorage.getItem('casmitpro-tema');if(m==='light'||m==='dark')document.documentElement.setAttribute('data-theme',m);}catch(e){}})();</script>
   {%- if page.url == "/" %}
@@ -19,11 +21,8 @@
   <link rel="icon" type="image/png" sizes="32x32" href="{{ site.baseurl }}/assets/img/favicon-32.png?v=4">
   <link rel="apple-touch-icon" sizes="180x180" href="{{ site.baseurl }}/assets/img/apple-touch-icon.png?v=2">
   <link rel="shortcut icon" href="{{ site.baseurl }}/favicon.ico?v=3">
-  <link href="https://fonts.googleapis.com" rel="preconnect">
-  <link crossorigin="anonymous" href="https://fonts.gstatic.com" rel="preconnect">
-  <link href="https://cdnjs.cloudflare.com" rel="preconnect">
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.8.2/css/all.min.css" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="{{ site.baseurl }}/assets/vendor/fontawesome/css/all.min.css" rel="stylesheet">
+  <link href="{{ site.baseurl }}/assets/css/fonts.css" rel="stylesheet">
   <link href="{{ site.baseurl }}/assets/css/main.css?v={{ site.time | date: "%s" }}" rel="stylesheet">
   {% feed_meta %}
 </head>

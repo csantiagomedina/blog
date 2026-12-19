@@ -10,7 +10,13 @@
   <title>CASMITPro | Tutoriales de redes, Linux y Cisco paso a paso</title>
   <meta name="description" content="{{ site.description }}">
   {%- endif %}
-  {% seo %}
+  {%- comment -%} canonical y og:url apuntan a la entrada original en Blogger (www.casmitpro.edu.do) {%- endcomment -%}
+  {%- capture seo_html %}{% seo %}{% endcapture -%}
+  {%- assign blog_root = site.url | append: site.baseurl | append: "/" -%}
+  {%- assign orig_root = site.url | append: "/" -%}
+  {%- assign seo_html = seo_html | replace: blog_root, orig_root -%}
+  {%- if page.label %}{% assign lbl_a = "label/" | append: page.label | append: "/" %}{% assign lbl_b = "label/" | append: page.label %}{% assign seo_html = seo_html | replace: lbl_a, lbl_b %}{% endif %}
+  {{ seo_html }}
   {%- if page.layout == "post" %}
   <meta content="summary_large_image" name="twitter:card">
   {%- if page.image and page.image != "" %}<meta property="og:image" content="{{ page.image }}">{% endif %}

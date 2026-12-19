@@ -683,3 +683,6 @@ body.demo-d .post-grid > .card .tag,body.demo-e .post-grid > .card .tag{display:
 .cm-sims:hover .sims-menu,.cm-sims:focus-within .sims-menu,.cm-sims.open .sims-menu{display:block}
 .cm-sims:hover .sims-btn{color:var(--cyan)}
 @media (max-width:760px){.sims-btn .sims-car{display:none}}
+#site-header .sims-btn .sico{flex:none;width:20px!important;height:20px!important;min-width:20px}
+#site-header .sims-btn .sims-car{flex:none;min-width:12px}
+#site-header .actions .icon-btn.sims-btn{min-width:44px}

@@ -669,3 +669,8 @@ body.demo-d .post-grid > .card .tag,body.demo-e .post-grid > .card .tag{display:
 .sims-menu a span{display:flex;flex-direction:column;line-height:1.25}
 .sims-menu a b{font-weight:600;color:var(--strong)}
 .sims-menu a small{font-size:.76rem;color:var(--muted)}
+/* ===== Iconos del encabezado sin recuadro, como en el portafolio ===== */
+#site-header .actions .icon-btn,#site-header .actions .icon-btn:hover,.cm-sims.open .sims-btn{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;width:auto;height:40px;padding:0 10px;color:var(--text)}
+#site-header .actions .icon-btn:hover,.cm-sims.open .sims-btn{color:var(--cyan)}
+#site-header .actions .icon-btn i{font-size:17px}
+.sims-btn .sico{width:20px;height:20px}

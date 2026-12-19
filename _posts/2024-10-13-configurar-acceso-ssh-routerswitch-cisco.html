@@ -6,21 +6,22 @@ last_modified_at: 2026-12-19 00:00:00 -0400
 permalink: /2024/10/configurar-acceso-ssh-routerswitch-cisco.html
 description: "Activar SSH es el primer paso. Aquí lo endurecemos: solo la red de gestión puede entrar, las sesiones inactivas se cierran y los intentos fallidos bloquean el acceso."
 labels: ["Redes"]
-image: "/assets/img/posts/configurar-acceso-ssh-routerswitch-cisco/topologia.png"
-thumb: "/assets/img/posts/configurar-acceso-ssh-routerswitch-cisco/topologia.png"
+image: "/assets/img/posts/configurar-acceso-ssh-routerswitch-cisco/laboratorio.jpg"
+thumb: "/assets/img/posts/configurar-acceso-ssh-routerswitch-cisco/laboratorio.jpg"
 snippet: "Tener SSH activo no basta si cualquier equipo de la red puede intentar entrar. Con una ACL en las líneas VTY, tiempos de espera y bloqueo de intentos, el router solo atiende a quien debe."
 ---
 {% raw %}
 <p>Activar SSH es el primer paso, y lo explico en <a href="/2026/12/como-configurar-ssh-en-un-router-o.html">Cómo configurar SSH en un router o switch Cisco paso a paso</a>. Pero un router con SSH abierto a toda la red sigue expuesto: cualquier PC puede probar contraseñas, y una sesión olvidada abierta en una laptop es una puerta sin llave.</p>
 <p>En esta guía endurecemos ese acceso con cuatro medidas: solo la red de gestión puede conectarse, las contraseñas se guardan con un hash fuerte, las sesiones inactivas se cierran y los intentos fallidos bloquean el login por un rato.</p>
 
-<p><img alt="Topología: PC-ADMIN en la red de gestión 192.168.99.0/24 puede entrar por SSH a R1; PC-USUARIO en la VLAN 10 es rechazada" loading="lazy" src="/assets/img/posts/configurar-acceso-ssh-routerswitch-cisco/topologia.png" width="1200" height="630"></p>
+<p><img alt="Laboratorio de acceso SSH seguro: PC-ADMIN 192.168.99.10 en la VLAN 99 entra por SW1 Gi0/2 y es permitida; PC-USUARIO 192.168.10.20 en la VLAN 10 entra por SW1 Gi0/3 y es rechazada; SW1 Gi0/1 va por troncal 802.1Q a R1 Gi0/0.99, con SSH v2 y una ACL que solo permite 192.168.99.0/24" loading="lazy" src="/assets/img/posts/configurar-acceso-ssh-routerswitch-cisco/laboratorio.jpg" width="1344" height="756"></p>
 
 <h2>El laboratorio</h2>
 <ul>
 <li><b>R1:</b> router con la subinterfaz Gi0/0.99 en 192.168.99.1 (VLAN 99, gestión).</li>
-<li><b>PC-ADMIN:</b> 192.168.99.10, en la VLAN 99. Debe poder entrar.</li>
-<li><b>PC-USUARIO:</b> 192.168.10.20, en la VLAN 10. No debe poder entrar.</li>
+<li><b>SW1:</b> switch con las VLAN 99 y 10. Gi0/1 es la troncal 802.1Q hacia R1.</li>
+<li><b>PC-ADMIN:</b> 192.168.99.10, en la VLAN 99, conectada a SW1 Gi0/2. Debe poder entrar.</li>
+<li><b>PC-USUARIO:</b> 192.168.10.20, en la VLAN 10, conectada a SW1 Gi0/3. No debe poder entrar.</li>
 </ul>
 <p>Partimos de un R1 que ya tiene hostname, dominio y claves RSA de 2048 bits, como en la guía básica.</p>
 

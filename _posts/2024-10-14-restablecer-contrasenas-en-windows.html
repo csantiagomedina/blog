@@ -1,15 +1,71 @@
 ---
 layout: post
-title: "Restablecer Contraseñas en Windows"
+title: "Restablecer la contraseña en Windows según el tipo de cuenta"
 date: 2024-10-14 18:52:00 -0400
-last_modified_at: 2025-06-26 00:33:41 -0400
+last_modified_at: 2026-12-19 00:00:00 -0400
 permalink: /2024/10/restablecer-contrasenas-en-windows.html
-description: "Restablecer la Contraseña con el Usuario Administrador (Modo Seguro) Si tienes acceso a una cuenta de administrador o si tu PC tiene una cuenta de…"
+description: "Cómo recuperar el acceso a Windows 10 y 11 cuando olvidas la contraseña: cuenta Microsoft, cuenta local, otro administrador del equipo y cuentas de dominio."
 labels: ["Microsoft"]
-image: "/assets/img/posts/restablecer-contrasenas-en-windows/01-quitar-contrasena-windows-10.jpg"
-thumb: "/assets/img/posts/restablecer-contrasenas-en-windows/02-quitar-contrasena-windows-10.jpg"
-snippet: "Restablecer la Contraseña con el Usuario Administrador (Modo Seguro) Si tienes acceso a una cuenta de administrador o si tu PC tiene una cuenta de administrador local, puedes restablecer la contraseña de otro usuario:…"
+image: "/assets/img/posts/restablecer-contrasenas-en-windows/portada.png"
+thumb: "/assets/img/posts/restablecer-contrasenas-en-windows/portada.png"
+snippet: "Antes de buscar trucos, mira qué tipo de cuenta tienes. Una cuenta Microsoft se recupera en línea, una local con sus preguntas de seguridad o con otro administrador, y una de dominio la restablece TI."
 ---
 {% raw %}
-<div class="separator" style="text-align: center"><a href="/assets/img/posts/restablecer-contrasenas-en-windows/03-quitar-contrasena-windows-10.jpg"><img alt="" height="360" loading="lazy" src="/assets/img/posts/restablecer-contrasenas-en-windows/01-quitar-contrasena-windows-10.jpg" width="640"/></a></div><h3>Restablecer la Contraseña con el Usuario Administrador (Modo Seguro)</h3><p>Si tienes acceso a una cuenta de administrador o si tu PC tiene una cuenta de administrador local, puedes restablecer la contraseña de otro usuario:</p><ol><li><strong>Reinicia tu computadora</strong> y presiona repetidamente la tecla <strong>F8</strong> (o la que corresponda según tu dispositivo) para entrar en el <strong>Modo Seguro</strong>.</li><li>Accede al <strong>Modo Seguro con Símbolo del Sistema</strong>.</li><li>En la ventana de comandos, escribe el siguiente comando para ver todos los usuarios de la computadora:<br/><code>net user</code></li><li>Luego, para cambiar la contraseña de tu usuario, usa este comando:<br/><code>net user [nombre_usuario] [nueva_contraseña]</code></li><li>Reinicia tu computadora normalmente e <strong>inicia sesión con la nueva contraseña</strong>.</li></ol><div><br/></div><div class="separator" style="text-align: center"><iframe allowfullscreen="" class="BLOG_video_class" height="362" loading="lazy" src="https://www.youtube.com/embed/82PlL8YNFJU" width="448" youtube-src-id="82PlL8YNFJU"></iframe></div><br/><div><br/></div>
+<p>Cuando alguien olvida la contraseña de Windows, lo primero no es buscar un truco sino saber <b>qué tipo de cuenta</b> es. De eso depende el camino, y en casi todos los casos hay una forma oficial y segura de volver a entrar.</p>
+
+<p><img alt="Resumen de los cuatro métodos para recuperar el acceso a Windows según el tipo de cuenta" loading="lazy" src="/assets/img/posts/restablecer-contrasenas-en-windows/portada.png" width="1200" height="630"></p>
+
+<h2>Cómo saber qué tipo de cuenta tienes</h2>
+<ul>
+<li><b>Cuenta Microsoft:</b> en la pantalla de inicio aparece un correo (Outlook, Hotmail u otro) debajo del nombre. Es lo más común en equipos personales con Windows 10 y 11.</li>
+<li><b>Cuenta local:</b> solo aparece un nombre, sin correo.</li>
+<li><b>Cuenta de dominio:</b> el equipo es de una empresa, y abajo a la izquierda dice algo como "Iniciar sesión en: EMPRESA".</li>
+</ul>
+
+<h2>1. Cuenta Microsoft: restablecer en línea</h2>
+<p>La contraseña de una cuenta Microsoft no vive en el equipo, sino en Microsoft. Por eso se cambia desde cualquier dispositivo:</p>
+<ol>
+<li>En la pantalla de inicio, pulsa <b>Olvidé mi contraseña</b>, o entra desde otro equipo a la página de recuperación de cuentas de Microsoft.</li>
+<li>Escribe el correo de la cuenta y elige dónde recibir el código: tu correo alternativo o tu teléfono.</li>
+<li>Escribe el código y la contraseña nueva.</li>
+</ol>
+<p>El equipo debe tener internet para aceptar la contraseña nueva. Si configuraste un PIN o Windows Hello, puedes seguir usándolos; si los olvidaste también, el mismo asistente te deja crear un PIN nuevo después de verificar tu identidad.</p>
+
+<h2>2. Cuenta local: preguntas de seguridad o disco de restablecimiento</h2>
+<p>Desde Windows 10 (versión 1803) en adelante, al crear una cuenta local se piden tres preguntas de seguridad. Si te equivocas de contraseña, aparece el enlace <b>Restablecer contraseña</b>; contestas las preguntas y eliges una nueva.</p>
+<p>La otra opción es un <b>disco de restablecimiento de contraseña</b>, una USB que se crea <i>antes</i> de olvidarla. Si tienes una cuenta local, vale la pena crearlo hoy:</p>
+<ol>
+<li>Conecta una USB.</li>
+<li>Busca en el menú Inicio <b>Crear un disco de restablecimiento de contraseña</b> (está en el Panel de control, Cuentas de usuario).</li>
+<li>Sigue el asistente y guarda la USB en un lugar seguro. Sirve aunque cambies la contraseña después.</li>
+</ol>
+
+<h2>3. Otro administrador del mismo equipo</h2>
+<p>Si en el equipo existe otra cuenta con permisos de administrador y conoces su contraseña, puedes cambiar la de cualquier cuenta local. Inicia sesión con esa cuenta y elige el método que prefieras.</p>
+<h3>Desde la línea de comandos</h3>
+<p>Abre el Símbolo del sistema o PowerShell <b>como administrador</b>:</p>
+<pre>net user
+net user maria *</pre>
+<p>El primer comando lista las cuentas. El segundo cambia la contraseña de <code>maria</code>; con el asterisco, Windows te la pide sin mostrarla en pantalla, que es más seguro que escribirla en el comando. En PowerShell también puedes hacerlo así:</p>
+<pre>$clave = Read-Host -AsSecureString "Nueva contraseña"
+Set-LocalUser -Name "maria" -Password $clave</pre>
+<h3>Desde la interfaz</h3>
+<p>En las ediciones Pro y Enterprise, pulsa Win+R y escribe <code>lusrmgr.msc</code>. En <b>Usuarios</b>, clic derecho sobre la cuenta y <b>Establecer contraseña</b>. En Windows Home esa consola no existe; usa <b>Configuración</b>, <b>Cuentas</b>, <b>Otros usuarios</b>, o el comando de arriba.</p>
+<p><b>Ojo:</b> al cambiar la contraseña de una cuenta local de esta forma, esa cuenta pierde el acceso a lo que Windows protegía con la contraseña vieja, como credenciales guardadas y archivos cifrados con EFS. Por eso es mejor usar las preguntas de seguridad o el disco de restablecimiento cuando se puede.</p>
+
+<h2>4. Cuenta de dominio: la restablece TI</h2>
+<p>En una empresa, la cuenta vive en Active Directory, no en el equipo. Ningún método local la cambia: hay que pedirlo a la mesa de ayuda. Si tú eres el administrador, se hace desde <b>Usuarios y equipos de Active Directory</b> (clic derecho, <b>Restablecer contraseña</b>) o con PowerShell en un equipo con las herramientas RSAT:</p>
+<pre>Set-ADAccountPassword -Identity maria -Reset -NewPassword (Read-Host -AsSecureString "Nueva contraseña")
+Set-ADUser -Identity maria -ChangePasswordAtLogon $true
+Unlock-ADAccount -Identity maria</pre>
+<p>El segundo comando obliga al usuario a cambiarla al entrar, para que solo él la conozca. El tercero desbloquea la cuenta si se bloqueó por intentos fallidos.</p>
+
+<h2>Antes de que pase: tres buenas prácticas</h2>
+<ul>
+<li><b>Ten dos administradores.</b> Una segunda cuenta de administrador local, con su contraseña guardada en un gestor, te saca de casi cualquier apuro.</li>
+<li><b>Guarda la clave de recuperación de BitLocker.</b> Si el disco está cifrado y algo cambia en el arranque, Windows te la pedirá. En cuentas Microsoft suele quedar guardada en tu cuenta; en empresas, en Active Directory o Intune.</li>
+<li><b>Actualiza los datos de recuperación.</b> Un teléfono o correo alternativo vigente en tu cuenta Microsoft es lo que te deja restablecerla en dos minutos.</li>
+</ul>
+
+<p>Más guías de Windows, redes y Linux en el canal <a href="https://www.youtube.com/@casmitpro">CASMITPro</a>.</p>
 {% endraw %}

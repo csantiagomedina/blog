@@ -2,16 +2,16 @@
 layout: post
 title: "Investigar IP de Equipos en tu Switch L2"
 date: 2024-10-13 23:15:00 -0400
-last_modified_at: 2025-06-26 00:29:40 -0400
+last_modified_at: 2026-12-19 00:00:00 -0400
 permalink: /2024/10/investigar-ip-de-equipos-en-tu-switch-l2.html
 description: "Es muy probable que en alguna ocasión necesitemos averiguar qué IP tiene un determinado equipo que está conectado a un puerto de nuestro switch. Para ello…"
 labels: ["Redes"]
-image: "/assets/img/posts/investigar-ip-de-equipos-en-tu-switch-l2/01-R.png"
-thumb: "/assets/img/posts/investigar-ip-de-equipos-en-tu-switch-l2/02-R.png"
+image: "/assets/img/posts/investigar-ip-de-equipos-en-tu-switch-l2/topologia.png"
+thumb: "/assets/img/posts/investigar-ip-de-equipos-en-tu-switch-l2/topologia.png"
 snippet: "Es muy probable que en alguna ocasión necesitemos averiguar qué IP tiene un determinado equipo que está conectado a un puerto de nuestro switch. Para ello haremos uso del comando « ip device tracking » el cual…"
 ---
 {% raw %}
-<div class="separator" style="text-align: center"><a href="/assets/img/posts/investigar-ip-de-equipos-en-tu-switch-l2/03-R.png" imageanchor="1"><img alt="" height="262" loading="lazy" src="/assets/img/posts/investigar-ip-de-equipos-en-tu-switch-l2/01-R.png" width="640"/></a></div><br/>Es muy probable que en alguna ocasión necesitemos averiguar qué IP tiene un determinado equipo que está conectado a un puerto de nuestro switch.<p>Para ello haremos uso del comando «ip device tracking» el cual activaremos dentro de la interfaz donde esté conectado el equipo del que queremos conocer su IP.</p><p>Por ejemplo, si tenemos un PC conectado en el puerto int f 0/1 de nuestro switch y queremos saber su dirección IP configuraremos dicha interfaz para poder recopilar esta información con el siguiente comando «ip device tracking max 10«:</p><pre><code>switch(config)#int f0/1
+<div class="separator" style="text-align: center"><img alt="Topología: SW1 de capa 2 con una impresora de IP desconocida en Gi0/5" loading="lazy" src="/assets/img/posts/investigar-ip-de-equipos-en-tu-switch-l2/topologia.png" width="1200" height="630"></div><br/>Es muy probable que en alguna ocasión necesitemos averiguar qué IP tiene un determinado equipo que está conectado a un puerto de nuestro switch.<p>Para ello haremos uso del comando «ip device tracking» el cual activaremos dentro de la interfaz donde esté conectado el equipo del que queremos conocer su IP.</p><p>Por ejemplo, si tenemos un PC conectado en el puerto int f 0/1 de nuestro switch y queremos saber su dirección IP configuraremos dicha interfaz para poder recopilar esta información con el siguiente comando «ip device tracking max 10«:</p><pre><code>switch(config)#int f0/1
 switch(config-if)#ip device tracking max 10
 switch(config-if)#end</code></pre><p>Esperamos unos 15 segundos y procedemos a realizar la consulta donde podremos observar la dirección IP del equipo que estábamos buscando:</p><pre><code>switch#show ip device tracking all
 Global IP Device Tracking for clients = Enabled

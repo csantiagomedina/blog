@@ -1,29 +1,78 @@
 ---
 layout: post
-title: "Investigar IP de Equipos en tu Switch L2"
+title: "Averiguar la IP de un equipo desde un switch de capa 2"
 date: 2024-10-13 23:15:00 -0400
 last_modified_at: 2026-12-19 00:00:00 -0400
 permalink: /2024/10/investigar-ip-de-equipos-en-tu-switch-l2.html
-description: "Es muy probable que en alguna ocasión necesitemos averiguar qué IP tiene un determinado equipo que está conectado a un puerto de nuestro switch. Para ello…"
+description: "Cómo saber qué IP tiene el equipo conectado a un puerto de un switch Cisco de capa 2: IP Device Tracking, su reemplazo SISF (device-tracking) en IOS-XE, y el método de la tabla MAC más la ARP del gateway."
 labels: ["Redes"]
-image: "/assets/img/posts/investigar-ip-de-equipos-en-tu-switch-l2/topologia.png"
-thumb: "/assets/img/posts/investigar-ip-de-equipos-en-tu-switch-l2/topologia.png"
-snippet: "Es muy probable que en alguna ocasión necesitemos averiguar qué IP tiene un determinado equipo que está conectado a un puerto de nuestro switch. Para ello haremos uso del comando « ip device tracking » el cual…"
+image: "/assets/img/posts/investigar-ip-de-equipos-en-tu-switch-l2/laboratorio.jpg"
+thumb: "/assets/img/posts/investigar-ip-de-equipos-en-tu-switch-l2/laboratorio.jpg"
+snippet: "Un switch de capa 2 sabe qué MAC hay en cada puerto, pero no su IP. Con IP Device Tracking, o con SISF en los equipos nuevos, el switch aprende también la IP y te la muestra con un solo comando."
 ---
 {% raw %}
-<div class="separator" style="text-align: center"><img alt="Topología: SW1 de capa 2 con una impresora de IP desconocida en Gi0/5" loading="lazy" src="/assets/img/posts/investigar-ip-de-equipos-en-tu-switch-l2/topologia.png" width="1200" height="630"></div><br/>Es muy probable que en alguna ocasión necesitemos averiguar qué IP tiene un determinado equipo que está conectado a un puerto de nuestro switch.<p>Para ello haremos uso del comando «ip device tracking» el cual activaremos dentro de la interfaz donde esté conectado el equipo del que queremos conocer su IP.</p><p>Por ejemplo, si tenemos un PC conectado en el puerto int f 0/1 de nuestro switch y queremos saber su dirección IP configuraremos dicha interfaz para poder recopilar esta información con el siguiente comando «ip device tracking max 10«:</p><pre><code>switch(config)#int f0/1
-switch(config-if)#ip device tracking max 10
-switch(config-if)#end</code></pre><p>Esperamos unos 15 segundos y procedemos a realizar la consulta donde podremos observar la dirección IP del equipo que estábamos buscando:</p><pre><code>switch#show ip device tracking all
+<p>Pasa más de lo que uno cree: hay una impresora en el puerto Gi0/5, nadie sabe qué IP tiene y no hay etiqueta. Un switch de capa 2 sabe qué <b>MAC</b> hay detrás de cada puerto, pero no la <b>IP</b>, porque no enruta. Hay dos formas de averiguarla sin escanear la red: que el switch aprenda las IP él mismo, o cruzar su tabla MAC con la tabla ARP del gateway.</p>
+
+<p><img alt="Laboratorio: R1, gateway 10.10.10.1, conectado a SW1 Gi0/1; SW1 es un switch de capa 2 con IP Device Tracking activo; una impresora con IP desconocida en Gi0/5 y PC2 10.10.10.22 en Gi0/6; con show ip device tracking all se ve la IP, la MAC y el puerto Gi0/5" loading="lazy" src="/assets/img/posts/investigar-ip-de-equipos-en-tu-switch-l2/laboratorio.jpg" width="1344" height="756"></p>
+
+<h2>El laboratorio</h2>
+<ul>
+<li><b>R1:</b> puerta de enlace 10.10.10.1, conectado a SW1 Gi0/1.</li>
+<li><b>SW1:</b> switch de capa 2.</li>
+<li><b>Impresora:</b> en SW1 Gi0/5, con IP desconocida.</li>
+<li><b>PC2:</b> 10.10.10.22, en SW1 Gi0/6.</li>
+</ul>
+
+<h2>Método 1: IP Device Tracking</h2>
+<p>IP Device Tracking (IPDT) hace que el switch mire los paquetes ARP y DHCP de cada puerto y arme una tabla con IP, MAC, VLAN y puerto. Está en los Catalyst con IOS clásico, como los 2960 y 3560.</p>
+<pre>SW1(config)# ip device tracking
+SW1(config)# interface GigabitEthernet0/5
+SW1(config-if)# ip device tracking maximum 10
+SW1(config-if)# end</pre>
+<p>El primer comando lo activa en el switch. El segundo limita a 10 las entradas que puede aprender ese puerto. Espera a que el equipo hable (un ARP basta; una impresora lo hace sola cada cierto tiempo) y consulta. Salida de ejemplo:</p>
+<pre>SW1# show ip device tracking all
 Global IP Device Tracking for clients = Enabled
 Global IP Device Tracking Probe Count = 3
 Global IP Device Tracking Probe Interval = 30
-Global IP Device Tracking Probe Delay Interval = 0
------------------------------------------------------------------------------------------------
-  IP Address    MAC Address   Vlan  Interface           Probe-Timeout      State    Source
------------------------------------------------------------------------------------------------
-192.168.1.57   a8f3.f1a2.2d1a 1    FastEthernet0/1        30              ACTIVE   ARP
+-----------------------------------------------------------------------------
+  IP Address     MAC Address   Vlan  Interface              STATE
+-----------------------------------------------------------------------------
+10.10.10.45      0026.73ab.12cd  1   GigabitEthernet0/5     ACTIVE
+10.10.10.22      5c26.0a11.4e02  1   GigabitEthernet0/6     ACTIVE</pre>
+<p>Ahí está: la impresora del Gi0/5 tiene la 10.10.10.45. Para ver solo ese puerto, usa <code>show ip device tracking interface GigabitEthernet0/5</code>.</p>
+<p><b>Un cuidado:</b> IPDT manda sondeos ARP con origen 0.0.0.0 para saber si el equipo sigue ahí. Algunos Windows los toman como un conflicto de IP y muestran un aviso de dirección duplicada. Si te pasa, agrega <code>ip device tracking probe delay 10</code> en modo global.</p>
 
-Total number interfaces enabled: 1
-Enabled interfaces:
-  Fa0/1</code></pre><p>Nota: Dependiendo del modelo de switch o versión del IOS es posible que no esté disponible este comando.</p>
+<h2>En IOS-XE nuevo: SISF (device-tracking)</h2>
+<p>En los switches con IOS-XE 16 y más nuevos, como los Catalyst 9000, IPDT ya no existe. Lo reemplazó <b>SISF</b> (Switch Integrated Security Features), que se maneja con los comandos <code>device-tracking</code>. Ahí los puertos se llaman, por ejemplo, Gi1/0/5:</p>
+<pre>SW1(config)# device-tracking policy RASTREO
+SW1(config-device-tracking)# tracking enable
+SW1(config-device-tracking)# exit
+SW1(config)# interface GigabitEthernet1/0/5
+SW1(config-if)# device-tracking attach-policy RASTREO
+SW1(config-if)# end
+SW1# show device-tracking database
+SW1# show device-tracking database interface GigabitEthernet1/0/5</pre>
+<p>La base de datos muestra lo mismo que IPDT: IP, MAC, VLAN, puerto y estado. Funciones como 802.1X o algunas de Cisco DNA activan SISF por su cuenta, así que en muchos equipos ya está corriendo; prueba <code>show device-tracking database</code> antes de configurar nada.</p>
+
+<h2>Método 2: tabla MAC del switch y ARP del gateway</h2>
+<p>Si tu switch no tiene ninguna de las dos funciones, este método sirve en cualquier equipo. Primero, la MAC del puerto en SW1:</p>
+<pre>SW1# show mac address-table interface GigabitEthernet0/5
+          Mac Address Table
+-------------------------------------------
+Vlan    Mac Address       Type        Ports
+----    -----------       --------    -----
+   1    0026.73ab.12cd    DYNAMIC     Gi0/5</pre>
+<p>Luego, en R1, que sí guarda la relación entre IP y MAC:</p>
+<pre>R1# show ip arp | include 0026.73ab.12cd
+Internet  10.10.10.45      12   0026.73ab.12cd  ARPA   GigabitEthernet0/0</pre>
+<p>Las salidas son de ejemplo. Si la MAC no aparece en R1, es que la impresora no ha hablado con el gateway hace rato. Un <code>ping</code> al broadcast de la subred desde R1 o simplemente esperar suele bastar.</p>
+
+<h2>Errores comunes</h2>
+<ul>
+<li><b>Buscar en un puerto troncal.</b> Detrás de un troncal hay muchos equipos. El dato útil está en el puerto de acceso donde vive el equipo.</li>
+<li><b>Equipo con IP fija que no habla.</b> Si no manda ARP ni DHCP, IPDT y SISF no tienen qué aprender. Espera a que genere tráfico o revisa la ARP del gateway.</li>
+<li><b>Comando que no existe.</b> En IOS-XE nuevo no busques <code>ip device tracking</code>: es <code>device-tracking</code>.</li>
+</ul>
+
+<p>Más laboratorios de redes, Linux y virtualización en el canal <a href="https://www.youtube.com/@casmitpro">CASMITPro</a>.</p>
 {% endraw %}

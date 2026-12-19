@@ -1,15 +1,85 @@
 ---
 layout: post
-title: "FHRP (Protocolo de Redundancia de Primer Salto)"
+title: "FHRP: gateway redundante con HSRP, paso a paso"
 date: 2024-10-16 23:34:00 -0400
 last_modified_at: 2026-12-19 00:00:00 -0400
 permalink: /2024/10/fhrp-protocolo-de-redundancia-de-primer.html
-description: "Protocolos de Alta Disponibilidad: HSRP, VRRP, GLBP y FHRP La alta disponibilidad es esencial en redes para asegurar que los servicios sigan funcionando,…"
-labels: []
-image: "/assets/img/posts/fhrp-protocolo-de-redundancia-de-primer/topologia.png"
-thumb: "/assets/img/posts/fhrp-protocolo-de-redundancia-de-primer/topologia.png"
-snippet: "Protocolos de Alta Disponibilidad: HSRP, VRRP, GLBP y FHRP La alta disponibilidad es esencial en redes para asegurar que los servicios sigan funcionando, incluso si un router falla. En este artículo, exploramos cuatro…"
+description: "Qué es FHRP, en qué se diferencian HSRP, VRRP y GLBP, y un laboratorio de HSRP con dos routers y una IP virtual de gateway, con configuración, verificación y errores comunes."
+labels: ["Redes"]
+image: "/assets/img/posts/fhrp-protocolo-de-redundancia-de-primer/laboratorio.jpg"
+thumb: "/assets/img/posts/fhrp-protocolo-de-redundancia-de-primer/laboratorio.jpg"
+snippet: "Si el router que hace de puerta de enlace se cae, toda la red se queda sin salida. Con HSRP, dos routers comparten una IP virtual: uno trabaja y el otro espera para tomar su lugar en segundos."
 ---
 {% raw %}
-<div class="separator" style="text-align: center"><img alt="Topología con dos routers y un gateway virtual 192.168.1.1" loading="lazy" src="/assets/img/posts/fhrp-protocolo-de-redundancia-de-primer/topologia.png" width="1200" height="630"></div><div><br/></div><h1>Protocolos de Alta Disponibilidad: HSRP, VRRP, GLBP y FHRP</h1><div><div><br/></div><div>La alta disponibilidad es esencial en redes para asegurar que los servicios sigan funcionando, incluso si un router falla. En este artículo, exploramos cuatro protocolos clave: **HSRP, VRRP, GLBP** y **FHRP**.</div><div><br/></div><h3 style="text-align: left">¿Qué son los protocolos de alta disponibilidad?</h3><div><br/></div><div>Los protocolos de alta disponibilidad permiten que múltiples routers actúen como un único gateway, garantizando que la red permanezca operativa si el router principal falla.</div><div><br/></div><h3 style="text-align: left">1. HSRP (Hot Standby Router Protocol)</h3><div><br/></div><div>- **Desarrollador**: Cisco.</div><div>- **Función**: Un router es "activo" y otro "en espera". Si el activo falla, el de respaldo asume el tráfico.</div><div>- **Ventaja**: Sencillo y efectivo para mantener la conectividad.</div><div>- **Desventaja**: Propietario de Cisco, solo disponible en equipos de esta marca.</div><div><br/></div><h3 style="text-align: left">2. VRRP (Virtual Router Redundancy Protocol)</h3><div><br/></div><div>- **Desarrollador**: IETF.</div><div>- **Función**: Un router "maestro" controla el tráfico y otros son "esclavos". Si el maestro falla, otro toma su lugar.</div><div>- **Ventaja**: Estándar abierto, compatible con múltiples fabricantes.</div><div>- **Desventaja**: No ofrece balanceo de carga.</div><div><br/></div><h3 style="text-align: left">3. GLBP (Gateway Load Balancing Protocol)</h3><div><br/></div><div>- **Desarrollador**: Cisco.</div><div>- **Función**: Permite que múltiples routers manejen el tráfico simultáneamente.</div><div>- **Ventaja**: Balanceo de carga eficiente entre routers.</div><div>- **Desventaja**: También es propietario de Cisco.</div><div><br/></div><h3 style="text-align: left">4. FHRP (First Hop Redundancy Protocol)</h3><div><br/></div><div>- **Descripción**: Término que engloba HSRP, VRRP y GLBP.</div><div>- **Función**: Proporciona redundancia de gateway para asegurar la continuidad del servicio.</div><div>- **Importancia**: Permite que los hosts mantengan la conectividad sin intervención manual.</div><div><br/></div><div><div class="separator" style="text-align: center"></div><h2 style="text-align: left">Conclusión</h2></div><div><br/></div><div>Los protocolos HSRP, VRRP, GLBP y FHRP son cruciales para mantener la alta disponibilidad en redes. La elección del protocolo adecuado depende de la infraestructura y las necesidades específicas de cada red.</div><div><br/></div></div>
+<p>Cada PC tiene configurada una sola puerta de enlace. Si ese router se cae, la red local sigue funcionando, pero nadie sale de ella. Los protocolos <b>FHRP</b> (First Hop Redundancy Protocol) resuelven eso: dos o más routers comparten una <b>IP virtual</b>, y los equipos usan esa IP como gateway. Si el router que trabaja falla, otro toma la IP virtual y los equipos ni se enteran.</p>
+<p>FHRP no es un protocolo en sí, sino el nombre de la familia. Los tres que vas a ver son HSRP, VRRP y GLBP.</p>
+
+<p><img alt="Laboratorio de gateway redundante con HSRP: R1 activo con 192.168.1.2 y R2 en espera con 192.168.1.3, ambos por Gi0/0 hacia SW1 en la VLAN 1; comparten la IP virtual 192.168.1.1 con la MAC virtual 0000.0c07.ac01 de HSRP versión 1; PC1 y PC2 usan 192.168.1.1 como puerta de enlace; los routers intercambian hellos HSRP por UDP 1985" loading="lazy" src="/assets/img/posts/fhrp-protocolo-de-redundancia-de-primer/laboratorio.jpg" width="1344" height="756"></p>
+
+<h2>HSRP, VRRP y GLBP</h2>
+<ul>
+<li><b>HSRP (Hot Standby Router Protocol):</b> de Cisco. Un router <b>activo</b> atiende el tráfico y otro queda en <b>standby</b>. Usa UDP 1985. Es el más común en redes Cisco.</li>
+<li><b>VRRP (Virtual Router Redundancy Protocol):</b> estándar abierto (RFC 5798), sirve entre marcas. Un router <b>maestro</b> y uno o más <b>backup</b>. Permite usar la IP real de un router como IP virtual, y el preempt viene activado por defecto.</li>
+<li><b>GLBP (Gateway Load Balancing Protocol):</b> de Cisco. Además de redundancia, reparte el tráfico: una sola IP virtual, pero hasta cuatro routers reenvían a la vez, cada uno con su MAC virtual.</li>
+</ul>
+<p>HSRP y VRRP no balancean por sí solos; si quieres repartir carga con ellos, se usan dos grupos, cada uno activo en un router distinto, por ejemplo uno por VLAN.</p>
+
+<h2>El laboratorio</h2>
+<ul>
+<li><b>R1:</b> Gi0/0 con 192.168.1.2. Será el activo.</li>
+<li><b>R2:</b> Gi0/0 con 192.168.1.3. Será el standby.</li>
+<li><b>SW1:</b> une a todos en la VLAN 1.</li>
+<li><b>IP virtual:</b> 192.168.1.1, grupo HSRP 1, versión 1.</li>
+<li><b>PC1 y PC2:</b> puerta de enlace 192.168.1.1. Nunca apuntan a .2 ni a .3.</li>
+</ul>
+
+<h2>Configuración</h2>
+<pre>R1(config)# interface GigabitEthernet0/0
+R1(config-if)# ip address 192.168.1.2 255.255.255.0
+R1(config-if)# standby 1 ip 192.168.1.1
+R1(config-if)# standby 1 priority 110
+R1(config-if)# standby 1 preempt
+R1(config-if)# no shutdown</pre>
+<pre>R2(config)# interface GigabitEthernet0/0
+R2(config-if)# ip address 192.168.1.3 255.255.255.0
+R2(config-if)# standby 1 ip 192.168.1.1
+R2(config-if)# standby 1 preempt
+R2(config-if)# no shutdown</pre>
+<ul>
+<li><b>Prioridad:</b> gana el activo el router con prioridad más alta. Por defecto es 100, así que R1 con 110 gana. Si empatan, gana la IP real más alta.</li>
+<li><b>Preempt:</b> sin él, si R1 se cae y vuelve, R2 se queda de activo. Con preempt, R1 recupera su papel al volver.</li>
+</ul>
+
+<h2>Cómo funciona por dentro</h2>
+<ul>
+<li>Los routers se mandan <b>hellos</b> cada 3 segundos por UDP 1985, a la dirección multicast 224.0.0.2 en la versión 1. Si el standby no oye al activo en 10 segundos (hold time), toma el control.</li>
+<li>La IP virtual tiene una <b>MAC virtual</b>. En HSRP versión 1 es 0000.0c07.acXX, donde XX es el grupo en hexadecimal: para el grupo 1, <b>0000.0c07.ac01</b>. Los PC guardan esa MAC en su tabla ARP, y como la MAC no cambia en una falla, siguen enviando sin reconfigurar nada.</li>
+<li>La versión 2 (<code>standby version 2</code>) usa 224.0.0.102, la MAC 0000.0c9f.fXXX y admite más grupos. Debe ser la misma en los dos routers.</li>
+</ul>
+
+<h2>Verificar</h2>
+<p>Salida de ejemplo:</p>
+<pre>R1# show standby brief
+                     P indicates configured to preempt.
+                     |
+Interface   Grp  Pri P State   Active          Standby         Virtual IP
+Gi0/0       1    110 P Active  local           192.168.1.3     192.168.1.1</pre>
+<p>En R2 verás <b>Standby</b> en el estado y 192.168.1.2 como activo. Para probar la falla, haz un <code>ping -t 192.168.1.1</code> desde PC1 y apaga la Gi0/0 de R1: se pierden unos pocos paquetes y el ping sigue, ahora atendido por R2.</p>
+
+<h2>Seguir el enlace hacia internet</h2>
+<p>Si lo que se cae no es R1 sino su enlace hacia afuera, R1 sigue vivo y sigue siendo activo, pero ya no tiene salida. Para eso se usa el seguimiento de objetos:</p>
+<pre>R1(config)# track 1 interface GigabitEthernet0/1 line-protocol
+R1(config)# interface GigabitEthernet0/0
+R1(config-if)# standby 1 track 1 decrement 20</pre>
+<p>Si Gi0/1 cae, la prioridad de R1 baja de 110 a 90, por debajo de los 100 de R2, y R2 toma el control. Para que funcione, R2 también necesita <code>preempt</code>, que ya le pusimos.</p>
+
+<h2>Errores comunes</h2>
+<ul>
+<li><b>PC apuntando a la IP real.</b> Si un PC usa 192.168.1.2 como gateway, se queda sin salida cuando R1 falla. Todos deben usar la virtual.</li>
+<li><b>Grupo o versión distintos.</b> Si R1 usa el grupo 1 y R2 el 10, o uno la versión 1 y el otro la 2, los dos se creen activos.</li>
+<li><b>Olvidar el preempt.</b> Sin él, la prioridad solo cuenta en la primera elección.</li>
+<li><b>Decremento que no alcanza.</b> Si R1 tiene 110 y bajas solo 5, queda en 105, por encima de R2, y el track no sirve.</li>
+</ul>
+
+<p>Más laboratorios de redes, Linux y virtualización en el canal <a href="https://www.youtube.com/@casmitpro">CASMITPro</a>.</p>
 {% endraw %}

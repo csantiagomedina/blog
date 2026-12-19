@@ -58,6 +58,7 @@ SW2(config-if)# switchport mode trunk</pre>
 <p>Dos detalles. Apagar los puertos antes de agruparlos evita que STP o el canal reaccionen a medias mientras configuras. Y el comando <code>switchport trunk encapsulation dot1q</code> solo existe en switches que soportan ISL; en los demás, salta directo a <code>switchport mode trunk</code>. La configuración que haces en el port-channel se copia a las interfaces físicas del grupo.</p>
 
 <h2>Verificar</h2>
+<p>Salida de ejemplo:</p>
 <pre>SW1# show etherchannel summary
 Flags:  D - down        P - bundled in port-channel
         I - stand-alone s - suspended

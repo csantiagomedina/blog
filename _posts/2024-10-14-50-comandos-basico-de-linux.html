@@ -1,15 +1,137 @@
 ---
 layout: post
-title: "50 Comandos Basico de Linux"
+title: "50 comandos básicos de Linux, agrupados por tarea"
 date: 2024-10-14 18:50:00 -0400
-last_modified_at: 2025-06-26 00:33:41 -0400
+last_modified_at: 2026-12-19 00:00:00 -0400
 permalink: /2024/10/50-comandos-basico-de-linux.html
-description: "En el mundo de la administración y el uso diario de sistemas operativos basados en Linux, dominar los comandos de la terminal es esencial para maximizar…"
+description: "Los 50 comandos de Linux que más uso al administrar servidores y equipos de red, ordenados por lo que necesitas hacer, con un ejemplo de cada uno y una práctica al final."
 labels: ["Linux"]
-image: "/assets/img/posts/50-comandos-basico-de-linux/01-f574fd0ed4ea0a6c5177f4665bfae232.jpg"
-thumb: "/assets/img/posts/50-comandos-basico-de-linux/02-f574fd0ed4ea0a6c5177f4665bfae232.jpg"
-snippet: "En el mundo de la administración y el uso diario de sistemas operativos basados en Linux, dominar los comandos de la terminal es esencial para maximizar la eficiencia y el control sobre el entorno. Esta guía completa de…"
+image: "/assets/img/posts/50-comandos-basico-de-linux/portada.png"
+thumb: "/assets/img/posts/50-comandos-basico-de-linux/portada.png"
+snippet: "Una lista alfabética de comandos no te dice cuál usar. Aquí están agrupados por tarea: moverte, manejar archivos, leer texto, buscar, permisos, procesos, red y paquetes, con un ejemplo de cada uno."
 ---
 {% raw %}
-<a href="/assets/img/posts/50-comandos-basico-de-linux/03-f574fd0ed4ea0a6c5177f4665bfae232.jpg" imageanchor="1"><img alt="" height="562" loading="lazy" src="/assets/img/posts/50-comandos-basico-de-linux/01-f574fd0ed4ea0a6c5177f4665bfae232.jpg" width="640"/></a><br/><br/>En el mundo de la administración y el uso diario de sistemas operativos basados en Linux, dominar los comandos de la terminal es esencial para maximizar la eficiencia y el control sobre el entorno. Esta guía completa de comandos Linux está diseñada para usuarios de todos los niveles, desde principiantes hasta administradores experimentados.<p>Aquí encontrarás una lista de 50 comandos fundamentales, cada uno acompañado de una descripción detallada y ejemplos prácticos, que te permitirán ejecutar tareas comunes, gestionar archivos y procesos, realizar configuraciones del sistema, y mucho más. Con estos comandos a tu disposición, podrás explorar y aprovechar al máximo el poder y la flexibilidad que ofrece Linux.</p><h3>1. <code>ls</code></h3><p>Descripción: Lista archivos y directorios.<br/>Uso: <code>ls [opciones] [ruta]</code><br/>Ejemplos de Uso:</p><ul><li><code>ls -l</code> – Lista archivos en formato largo.</li><li><code>ls -a</code> – Lista todos los archivos, incluidos los ocultos.</li></ul><h3>2. <code>cd</code></h3><p>Descripción: Cambia el directorio actual.<br/>Uso: <code>cd [directorio]</code><br/>Ejemplos de Uso:</p><ul><li><code>cd /home</code> – Cambia al directorio <code>/home</code>.</li></ul><h3>3. <code>pwd</code></h3><p>Descripción: Muestra el directorio actual.<br/>Uso: <code>pwd</code><br/>Ejemplos de Uso:</p><ul><li><code>pwd</code> – Muestra la ruta del directorio actual.</li></ul><h3>4. <code>cp</code></h3><p>Descripción: Copia archivos y directorios.<br/>Uso: <code>cp [opciones] origen destino</code><br/>Ejemplos de Uso:</p><ul><li><code>cp archivo.txt /ruta/destino</code> – Copia <code>archivo.txt</code> a <code>/ruta/destino</code>.</li></ul><h3>5. <code>mv</code></h3><p>Descripción: Mueve o renombra archivos y directorios.<br/>Uso: <code>mv [opciones] origen destino</code><br/>Ejemplos de Uso:</p><ul><li><code>mv archivo.txt /ruta/nueva</code> – Mueve <code>archivo.txt</code> a <code>/ruta/nueva</code>.</li></ul><h3>6. <code>rm</code></h3><p>Descripción: Elimina archivos o directorios.<br/>Uso: <code>rm [opciones] archivo</code><br/>Ejemplos de Uso:</p><ul><li><code>rm archivo.txt</code> – Elimina <code>archivo.txt</code>.</li><li><code>rm -r directorio</code> – Elimina el <code>directorio</code> y su contenido recursivamente.</li></ul><h3>7. <code>mkdir</code></h3><p>Descripción: Crea un nuevo directorio.<br/>Uso: <code>mkdir [opciones] directorio</code><br/>Ejemplos de Uso:</p><ul><li><code>mkdir nuevo_directorio</code> – Crea un directorio llamado <code>nuevo_directorio</code>.</li></ul><h3>8. <code>rmdir</code></h3><p>Descripción: Elimina un directorio vacío.<br/>Uso: <code>rmdir [opciones] directorio</code><br/>Ejemplos de Uso:</p><ul><li><code>rmdir directorio</code> – Elimina el <code>directorio</code> si está vacío.</li></ul><h3>9. <code>touch</code></h3><p>Descripción: Crea un archivo vacío o actualiza la fecha de modificación.<br/>Uso: <code>touch [opciones] archivo</code><br/>Ejemplos de Uso:</p><ul><li><code>touch nuevo_archivo.txt</code> – Crea un archivo vacío llamado <code>nuevo_archivo.txt</code>.</li></ul><h3>10. <code>cat</code></h3><p>Descripción: Muestra el contenido de un archivo.<br/>Uso: <code>cat [opciones] archivo</code><br/>Ejemplos de Uso:</p><ul><li><code>cat archivo.txt</code> – Muestra el contenido de <code>archivo.txt</code>.</li></ul><h3>11. <code>less</code></h3><p>Descripción: Muestra el contenido de un archivo de forma paginada.<br/>Uso: <code>less [opciones] archivo</code><br/>Ejemplos de Uso:</p><ul><li><code>less archivo.txt</code> – Muestra el contenido de <code>archivo.txt</code> paginado.</li></ul><h3>12. <code>head</code></h3><p>Descripción: Muestra las primeras líneas de un archivo.<br/>Uso: <code>head [opciones] archivo</code><br/>Ejemplos de Uso:</p><ul><li><code>head -n 10 archivo.txt</code> – Muestra las primeras 10 líneas de <code>archivo.txt</code>.</li></ul><h3>13. <code>tail</code></h3><p>Descripción: Muestra las últimas líneas de un archivo.<br/>Uso: <code>tail [opciones] archivo</code><br/>Ejemplos de Uso:</p><ul><li><code>tail -n 10 archivo.txt</code> – Muestra las últimas 10 líneas de <code>archivo.txt</code>.</li><li><code>tail -f archivo.txt</code> – Muestra las nuevas líneas añadidas a <code>archivo.txt</code> en tiempo real.</li></ul><h3>14. <code>chmod</code></h3><p>Descripción: Cambia los permisos de un archivo o directorio.<br/>Uso: <code>chmod [opciones] permisos archivo</code><br/>Ejemplos de Uso:</p><ul><li><code>chmod 755 archivo.txt</code> – Asigna permisos <code>755</code> a <code>archivo.txt</code>.</li></ul><h3>15. <code>chown</code></h3><p>Descripción: Cambia el propietario de un archivo o directorio.<br/>Uso: <code>chown [opciones] usuario:grupo archivo</code><br/>Ejemplos de Uso:</p><ul><li><code>chown usuario:grupo archivo.txt</code> – Cambia el propietario de <code>archivo.txt</code> a <code>usuario</code> y el grupo a <code>grupo</code>.</li></ul><h3>16. <code>ln</code></h3><p>Descripción: Crea enlaces (ligaduras) a archivos.<br/>Uso: <code>ln [opciones] archivo enlace</code><br/>Ejemplos de Uso:</p><ul><li><code>ln archivo.txt enlace.txt</code> – Crea un enlace físico llamado <code>enlace.txt</code> a <code>archivo.txt</code>.</li><li><code>ln -s archivo.txt enlace.txt</code> – Crea un enlace simbólico llamado <code>enlace.txt</code> a <code>archivo.txt</code>.</li></ul><h3>17. <code>find</code></h3><p>Descripción: Busca archivos y directorios en una jerarquía de directorios.<br/>Uso: <code>find [ruta] [condiciones]</code><br/>Ejemplos de Uso:</p><ul><li><code>find /home -name "*.txt"</code> – Busca archivos con extensión <code>.txt</code> en <code>/home</code>.</li></ul><h3>18. <code>grep</code></h3><p>Descripción: Busca texto dentro de archivos.<br/>Uso: <code>grep [opciones] patrón archivo</code><br/>Ejemplos de Uso:</p><ul><li><code>grep "hola" archivo.txt</code> – Busca la palabra <code>hola</code> en <code>archivo.txt</code>.</li></ul><h3>19. <code>ps</code></h3><p>Descripción: Muestra información sobre los procesos en ejecución.<br/>Uso: <code>ps [opciones]</code><br/>Ejemplos de Uso:</p><ul><li><code>ps aux</code> – Muestra todos los procesos en ejecución en formato detallado.</li></ul><h3>20. <code>kill</code></h3><p>Descripción: Envía una señal a un proceso.<br/>Uso: <code>kill [opciones] pid</code><br/>Ejemplos de Uso:</p><ul><li><code>kill 1234</code> – Envía la señal <code>TERM</code> al proceso con PID <code>1234</code>.</li><li><code>kill -9 1234</code> – Envía la señal <code>KILL</code> (terminación forzada) al proceso con PID <code>1234</code>.</li></ul><h3>21. <code>killall</code></h3><p>Descripción: Envía una señal a múltiples procesos por nombre.<br/>Uso: <code>killall [opciones] nombre_proceso</code><br/>Ejemplos de Uso:</p><ul><li><code>killall firefox</code> – Envía la señal <code>TERM</code> a todos los procesos llamados <code>firefox</code>.</li></ul><h3>22. <code>top</code></h3><p>Descripción: Muestra en tiempo real los procesos que más recursos consumen.<br/>Uso: <code>top</code><br/>Ejemplos de Uso:</p><ul><li><code>top</code> – Muestra una lista en tiempo real de los procesos que más recursos consumen.</li></ul><h3>23. <code>htop</code></h3><p>Descripción: Interfaz interactiva para el monitoreo de procesos.<br/>Uso: <code>htop</code><br/>Ejemplos de Uso:</p><ul><li><code>htop</code> – Muestra una lista interactiva de procesos en tiempo real.</li></ul><h3>24. <code>df</code></h3><p>Descripción: Muestra el uso del espacio en disco.<br/>Uso: <code>df [opciones]</code><br/>Ejemplos de Uso:</p><ul><li><code>df -h</code> – Muestra el uso del espacio en disco en un formato legible por humanos.</li></ul><h3>25. <code>du</code></h3><p>Descripción: Muestra el uso del espacio en disco de archivos y directorios.<br/>Uso: <code>du [opciones] [archivo/directorio]</code><br/>Ejemplos de Uso:</p><ul><li><code>du -sh directorio/</code> – Muestra el tamaño total de <code>directorio</code> en un formato legible por humanos.</li></ul><h3>26. <code>free</code></h3><p>Descripción: Muestra la cantidad de memoria libre y usada en el sistema.<br/>Uso: <code>free [opciones]</code><br/>Ejemplos de Uso:</p><ul><li><code>free -h</code> – Muestra la memoria libre y usada en un formato legible por humanos.</li></ul><h3>27. <code>uptime</code></h3><p>Descripción: Muestra el tiempo que el sistema ha estado funcionando.<br/>Uso: <code>uptime</code><br/>Ejemplos de Uso:</p><ul><li><code>uptime</code> – Muestra el tiempo que el sistema ha estado en funcionamiento.</li></ul><h3>28. <code>uname</code></h3><p>Descripción: Muestra información del sistema.<br/>Uso: <code>uname [opciones]</code><br/>Ejemplos de Uso:</p><ul><li><code>uname -a</code> – Muestra toda la información del sistema.</li></ul><h3>29. <code>who</code></h3><p>Descripción: Muestra quién está actualmente en el sistema.<br/>Uso: <code>who</code><br/>Ejemplos de Uso:</p><ul><li><code>who</code> – Muestra los usuarios que están conectados actualmente.</li></ul><h3>30. <code>w</code></h3><p>Descripción: Muestra quién está en el sistema y qué están haciendo.<br/>Uso: <code>w</code><br/>Ejemplos de Uso:</p><ul><li><code>w</code> – Muestra los usuarios que están conectados y qué están haciendo.</li></ul><h3>31. <code>last</code></h3><p>Descripción: Muestra la lista de últimos usuarios que se han conectado.<br/>Uso: <code>last</code><br/>Ejemplos de Uso:</p><ul><li><code>last</code> – Muestra la lista de últimos usuarios que se han conectado.</li></ul><h3>32. <code>sudo</code></h3><p>Descripción: Ejecuta un comando con privilegios de superusuario.<br/>Uso: <code>sudo [comando]</code><br/>Ejemplos de Uso:</p><ul><li><code>sudo apt update</code> – Ejecuta <code>apt update</code> con privilegios de superusuario.</li></ul><h3>33. <code>passwd</code></h3><p>Descripción: Cambia la contraseña de un usuario.<br/>Uso: `passwd [opciones] [usuario</p><p>]`<br/>Ejemplos de Uso:</p><ul><li><code>passwd</code> – Cambia la contraseña del usuario actual.</li><li><code>sudo passwd usuario</code> – Cambia la contraseña de <code>usuario</code>.</li></ul><h3>34. <code>adduser</code></h3><p>Descripción: Añade un nuevo usuario al sistema.<br/>Uso: <code>adduser [opciones] usuario</code><br/>Ejemplos de Uso:</p><ul><li><code>sudo adduser nuevo_usuario</code> – Añade un nuevo usuario llamado <code>nuevo_usuario</code>.</li></ul><h3>35. <code>deluser</code></h3><p>Descripción: Elimina un usuario del sistema.<br/>Uso: <code>deluser [opciones] usuario</code><br/>Ejemplos de Uso:</p><ul><li><code>sudo deluser usuario</code> – Elimina la cuenta de <code>usuario</code>.</li></ul><h3>36. <code>chown</code></h3><p>Descripción: Cambia el propietario de un archivo o directorio.<br/>Uso: <code>chown [opciones] usuario:grupo archivo</code><br/>Ejemplos de Uso:</p><ul><li><code>chown usuario:grupo archivo.txt</code> – Cambia el propietario de <code>archivo.txt</code> a <code>usuario</code> y el grupo a <code>grupo</code>.</li></ul><h3>37. <code>chmod</code></h3><p>Descripción: Cambia los permisos de un archivo o directorio.<br/>Uso: <code>chmod [opciones] permisos archivo</code><br/>Ejemplos de Uso:</p><ul><li><code>chmod 755 archivo.txt</code> – Asigna permisos <code>755</code> a <code>archivo.txt</code>.</li></ul><h3>38. <code>tar</code></h3><p>Descripción: Archiva múltiples archivos en un solo archivo tar.<br/>Uso: <code>tar [opciones] archivo.tar archivos</code><br/>Ejemplos de Uso:</p><ul><li><code>tar -cvf archivo.tar directorio</code> – Crea un archivo tar llamado <code>archivo.tar</code> con el contenido de <code>directorio</code>.</li></ul><h3>39. <code>gzip</code></h3><p>Descripción: Comprime archivos usando el algoritmo de compresión gzip.<br/>Uso: <code>gzip [opciones] archivo</code><br/>Ejemplos de Uso:</p><ul><li><code>gzip archivo.txt</code> – Comprime <code>archivo.txt</code> y genera <code>archivo.txt.gz</code>.</li></ul><h3>40. <code>gunzip</code></h3><p>Descripción: Descomprime archivos comprimidos con gzip.<br/>Uso: <code>gunzip [opciones] archivo.gz</code><br/>Ejemplos de Uso:</p><ul><li><code>gunzip archivo.txt.gz</code> – Descomprime <code>archivo.txt.gz</code> y genera <code>archivo.txt</code>.</li></ul><h3>41. <code>zip</code></h3><p>Descripción: Comprime archivos en un archivo zip.<br/>Uso: <code>zip [opciones] archivo.zip archivos</code><br/>Ejemplos de Uso:</p><ul><li><code>zip archivo.zip archivo1.txt archivo2.txt</code> – Comprime <code>archivo1.txt</code> y <code>archivo2.txt</code> en <code>archivo.zip</code>.</li></ul><h3>42. <code>unzip</code></h3><p>Descripción: Descomprime archivos zip.<br/>Uso: <code>unzip [opciones] archivo.zip</code><br/>Ejemplos de Uso:</p><ul><li><code>unzip archivo.zip</code> – Descomprime el contenido de <code>archivo.zip</code>.</li></ul><h3>43. <code>wget</code></h3><p>Descripción: Descarga archivos desde la web.<br/>Uso: <code>wget [opciones] URL</code><br/>Ejemplos de Uso:</p><ul><li><code>wget http://ejemplo.com/archivo.zip</code> – Descarga <code>archivo.zip</code> desde <code>http://ejemplo.com</code>.</li></ul><h3>44. <code>curl</code></h3><p>Descripción: Transferencia de datos desde o hacia un servidor.<br/>Uso: <code>curl [opciones] URL</code><br/>Ejemplos de Uso:</p><ul><li><code>curl http://ejemplo.com</code> – Muestra el contenido de la página web <code>http://ejemplo.com</code>.</li></ul><h3>45. <code>scp</code></h3><p>Descripción: Copia archivos entre hosts en una red.<br/>Uso: <code>scp [opciones] origen destino</code><br/>Ejemplos de Uso:</p><ul><li><code>scp archivo.txt usuario@servidor:/ruta/destino</code> – Copia <code>archivo.txt</code> al servidor remoto <code>servidor</code>.</li></ul><h3>46. <code>rsync</code></h3><p>Descripción: Sincroniza archivos y directorios entre dos ubicaciones.<br/>Uso: <code>rsync [opciones] origen destino</code><br/>Ejemplos de Uso:</p><ul><li><code>rsync -avz /ruta/local usuario@servidor:/ruta/remota</code> – Sincroniza <code>ruta/local</code> con <code>ruta/remota</code> en el servidor remoto <code>servidor</code>.</li></ul><h3>47. <code>dd</code></h3><p>Descripción: Convierte y copia un archivo.<br/>Uso: <code>dd [opciones] if=archivo_entrada of=archivo_salida</code><br/>Ejemplos de Uso:</p><ul><li><code>dd if=/dev/sda of=/dev/sdb</code> – Copia el contenido de <code>/dev/sda</code> a <code>/dev/sdb</code>.</li></ul><h3>48. <code>mount</code></h3><p>Descripción: Monta un sistema de archivos.<br/>Uso: <code>mount [opciones] dispositivo punto_de_montaje</code><br/>Ejemplos de Uso:</p><ul><li><code>mount /dev/sda1 /mnt</code> – Monta la partición <code>/dev/sda1</code> en el punto de montaje <code>/mnt</code>.</li></ul><h3>49. <code>umount</code></h3><p>Descripción: Desmonta un sistema de archivos.<br/>Uso: <code>umount [opciones] punto_de_montaje</code><br/>Ejemplos de Uso:</p><ul><li><code>umount /mnt</code> – Desmonta el sistema de archivos montado en <code>/mnt</code>.</li></ul><h3>50. <code>fsck</code></h3><p>Descripción: Verifica y repara un sistema de archivos.<br/>Uso: <code>fsck [opciones] dispositivo</code><br/>Ejemplos de Uso:</p><ul><li><code>fsck /dev/sda1</code> – Verifica y repara el sistema de archivos en <code>/dev/sda1</code>.</li></ul><div><br/></div><div><a href="https://nosololinux.es/lista-de-50-comandos-utiles-en-linux/">Lista de 50 comandos útiles en Linux | nosololinux</a></div><br/><br/>
+<p>Una lista alfabética de comandos no te dice cuál usar cuando estás frente a la terminal. Por eso aquí los agrupé por lo que necesitas hacer: moverte, manejar archivos, leer texto, buscar, permisos, procesos, red y paquetes. Son los que más uso al administrar servidores Linux y equipos de red, y cada uno trae un ejemplo que puedes copiar.</p>
+<p>Todo funciona en Ubuntu, Debian, Rocky o AlmaLinux. Donde cambia algo entre distribuciones, lo indico.</p>
+
+<p><img alt="Resumen de los 50 comandos de Linux agrupados por tarea" loading="lazy" src="/assets/img/posts/50-comandos-basico-de-linux/portada.png" width="1200" height="630"></p>
+
+<h2>Moverte por el sistema (5)</h2>
+<ul>
+<li><code>pwd</code>: muestra en qué carpeta estás.</li>
+<li><code>cd</code>: cambia de carpeta. <code>cd ..</code> sube un nivel y <code>cd</code> solo te lleva a tu carpeta personal.</li>
+<li><code>ls</code>: lista el contenido. <code>ls -lah</code> muestra permisos, tamaños legibles y archivos ocultos.</li>
+<li><code>tree</code>: dibuja el árbol de carpetas. Si no está, instálalo con <code>sudo apt install tree</code>.</li>
+<li><code>clear</code>: limpia la pantalla. Ctrl+L hace lo mismo.</li>
+</ul>
+<pre>cd /etc
+pwd
+ls -lah | head</pre>
+
+<h2>Archivos y carpetas (8)</h2>
+<ul>
+<li><code>mkdir</code>: crea carpetas. <code>mkdir -p lab/redes/vlan</code> crea toda la ruta de una vez.</li>
+<li><code>touch</code>: crea un archivo vacío o actualiza su fecha.</li>
+<li><code>cp</code>: copia. <code>cp -r</code> para carpetas.</li>
+<li><code>mv</code>: mueve o cambia el nombre.</li>
+<li><code>rm</code>: borra. <code>rm -r</code> para carpetas. No hay papelera: piensa antes de darle Enter.</li>
+<li><code>rmdir</code>: borra una carpeta solo si está vacía, lo que lo hace más seguro que <code>rm -r</code>.</li>
+<li><code>ln -s</code>: crea un enlace simbólico, un acceso directo a otro archivo.</li>
+<li><code>file</code>: dice qué tipo de archivo es, sin fiarse de la extensión.</li>
+</ul>
+<pre>mkdir -p ~/lab/respaldos
+cp /etc/hosts ~/lab/respaldos/hosts.bak
+mv ~/lab/respaldos/hosts.bak ~/lab/respaldos/hosts-$(date +%F).bak
+file ~/lab/respaldos/*</pre>
+
+<h2>Leer y editar texto (7)</h2>
+<ul>
+<li><code>cat</code>: muestra un archivo completo. Ideal para archivos cortos.</li>
+<li><code>less</code>: abre un archivo largo para recorrerlo. <code>/</code> busca y <code>q</code> sale.</li>
+<li><code>head</code>: las primeras líneas. <code>head -n 20</code> para 20.</li>
+<li><code>tail</code>: las últimas. <code>tail -f</code> sigue el archivo en vivo, perfecto para logs.</li>
+<li><code>nano</code>: editor sencillo. Ctrl+O guarda y Ctrl+X sale.</li>
+<li><code>wc -l</code>: cuenta líneas.</li>
+<li><code>diff</code>: compara dos archivos línea por línea. Muy útil para comparar configuraciones.</li>
+</ul>
+<pre>tail -f /var/log/syslog          # en Rocky/Alma: /var/log/messages
+diff config-ayer.txt config-hoy.txt</pre>
+
+<h2>Buscar (5)</h2>
+<ul>
+<li><code>find</code>: busca archivos por nombre, tamaño o fecha.</li>
+<li><code>grep</code>: busca texto dentro de archivos. <code>grep -ri</code> busca en carpetas sin importar mayúsculas.</li>
+<li><code>locate</code>: busca por nombre en una base de datos, muy rápido. Se actualiza con <code>sudo updatedb</code>; si no está, instala el paquete <code>plocate</code>.</li>
+<li><code>which</code>: dice dónde está el programa que se ejecuta con un nombre.</li>
+<li><code>history</code>: tus comandos anteriores. <code>!123</code> repite el número 123.</li>
+</ul>
+<pre>find /var/log -name "*.log" -mtime -1
+grep -ri "error" /var/log/nginx/
+which python3</pre>
+
+<h2>Permisos y usuarios (7)</h2>
+<ul>
+<li><code>chmod</code>: cambia permisos. <code>chmod 640 archivo</code> da lectura y escritura al dueño, lectura al grupo y nada a los demás.</li>
+<li><code>chown</code>: cambia dueño y grupo. <code>chown usuario:grupo archivo</code>.</li>
+<li><code>sudo</code>: ejecuta un comando como administrador.</li>
+<li><code>whoami</code>: con qué usuario estás.</li>
+<li><code>id</code>: tu usuario, tu grupo y los grupos a los que perteneces.</li>
+<li><code>passwd</code>: cambia tu contraseña, o la de otro con <code>sudo passwd usuario</code>.</li>
+<li><code>useradd</code>: crea un usuario. <code>sudo useradd -m -s /bin/bash carlos</code> le crea su carpeta y le asigna bash.</li>
+</ul>
+<pre>sudo useradd -m -s /bin/bash tecnico
+sudo passwd tecnico
+id tecnico</pre>
+
+<h2>Procesos y sistema (8)</h2>
+<ul>
+<li><code>ps aux</code>: todos los procesos en ejecución.</li>
+<li><code>top</code>: procesos en vivo, ordenados por CPU. <code>htop</code> es más cómodo si lo instalas.</li>
+<li><code>kill</code>: termina un proceso por su PID. <code>kill -9</code> solo si no responde de otra forma.</li>
+<li><code>systemctl</code>: controla servicios. <code>status</code>, <code>start</code>, <code>stop</code>, <code>restart</code>, <code>enable</code>.</li>
+<li><code>journalctl</code>: lee los logs de systemd. <code>journalctl -u ssh -f</code> sigue los de un servicio.</li>
+<li><code>uptime</code>: cuánto lleva encendido y la carga promedio.</li>
+<li><code>free -h</code>: memoria usada y libre.</li>
+<li><code>df -h</code>: espacio libre en cada disco.</li>
+</ul>
+<pre>systemctl status ssh             # en Rocky/Alma el servicio se llama sshd
+journalctl -u ssh --since "1 hour ago"
+df -h</pre>
+
+<h2>Red (6)</h2>
+<ul>
+<li><code>ip a</code>: direcciones IP de cada interfaz. <code>ip r</code> muestra la tabla de rutas. Reemplaza a <code>ifconfig</code>.</li>
+<li><code>ping</code>: prueba si un equipo responde. <code>ping -c 4</code> para solo cuatro intentos.</li>
+<li><code>ss -tulpn</code>: puertos abiertos y qué programa los usa. Reemplaza a <code>netstat</code>.</li>
+<li><code>curl</code>: hace peticiones web. <code>curl -I</code> muestra solo los encabezados.</li>
+<li><code>ssh</code>: entra a otro equipo de forma segura, sea un servidor o un switch.</li>
+<li><code>scp</code>: copia archivos por SSH, por ejemplo un respaldo de configuración.</li>
+</ul>
+<pre>ip a
+ip r
+ss -tulpn
+ssh admin@192.168.99.1
+scp respaldo.cfg tecnico@10.0.0.5:/home/tecnico/</pre>
+
+<h2>Paquetes, compresión y disco (4)</h2>
+<ul>
+<li><code>apt</code>: instala y actualiza programas en Ubuntu y Debian. <code>sudo apt update &amp;&amp; sudo apt upgrade</code>.</li>
+<li><code>dnf</code>: lo mismo en Rocky, AlmaLinux y Fedora. <code>sudo dnf install</code>.</li>
+<li><code>tar</code>: empaqueta y comprime. <code>tar -czf</code> crea y <code>tar -xzf</code> extrae.</li>
+<li><code>du -sh</code>: cuánto ocupa una carpeta. Junto a <code>df</code>, te dice qué está llenando el disco.</li>
+</ul>
+<pre>sudo tar -czf respaldo-etc-$(date +%F).tar.gz /etc
+du -sh /var/log/*</pre>
+
+<h2>Práctica: revisar un servidor en 2 minutos</h2>
+<p>Así combino varios de estos comandos cuando me piden revisar un servidor que "está lento":</p>
+<pre>uptime                    # ¿la carga es alta?
+free -h                   # ¿se quedó sin memoria?
+df -h                     # ¿algún disco al 100 %?
+du -sh /var/log/*         # ¿qué log está creciendo?
+ps aux --sort=-%cpu | head -5   # ¿qué proceso consume más CPU?
+journalctl -p err --since today # ¿errores de hoy?</pre>
+<p>Con esas seis líneas sabes si el problema es CPU, memoria, disco o un servicio fallando, antes de tocar nada.</p>
+
+<p>Si quieres practicar sin miedo a romper nada, prueba el <a href="https://linux.casmitpro.edu.do/">simulador de Linux Essentials</a>, que tiene una terminal simulada. Más tutoriales en el canal <a href="https://www.youtube.com/@casmitpro">CASMITPro</a>.</p>
 {% endraw %}

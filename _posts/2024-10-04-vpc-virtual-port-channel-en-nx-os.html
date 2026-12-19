@@ -1,78 +1,115 @@
 ---
 layout: post
-title: "vPC (Virtual Port-Channel) en NX-OS"
+title: "vPC en Cisco Nexus: configuración paso a paso"
 date: 2024-10-04 21:43:00 -0400
-last_modified_at: 2025-06-26 00:33:41 -0400
+last_modified_at: 2026-12-19 00:00:00 -0400
 permalink: /2024/10/vpc-virtual-port-channel-en-nx-os.html
-description: "vPC (Virtual Port-Channel) on NX-OS Arriba se muestran las conexiones vPC entre el núcleo y un conjunto de switches de distribución. Debido a otras…"
+description: "Cómo hacer que dos Nexus se vean como uno solo para un switch de acceso: dominio vPC, peer-keepalive, peer-link, vPC hacia abajo y verificación de consistencia."
 labels: ["Redes"]
-image: "/assets/img/posts/vpc-virtual-port-channel-en-nx-os/01-vpc_back-to-back1.png"
-thumb: "/assets/img/posts/vpc-virtual-port-channel-en-nx-os/02-vpc_back-to-back1.png"
-snippet: "vPC (Virtual Port-Channel) on NX-OS Arriba se muestran las conexiones vPC entre el núcleo y un conjunto de switches de distribución. Debido a otras limitaciones de configuración, todo el enrutamiento y HSRP está…"
+image: "/assets/img/posts/vpc-virtual-port-channel-en-nx-os/topologia.png"
+thumb: "/assets/img/posts/vpc-virtual-port-channel-en-nx-os/topologia.png"
+snippet: "Con vPC, un switch de acceso conecta un cable a cada Nexus y los ve como un solo port-channel. Usa los dos enlaces a la vez, sin bloqueos de Spanning Tree, y sigue funcionando si un Nexus se cae."
 ---
 {% raw %}
-<div class="separator" style="text-align: center"><a href="/assets/img/posts/vpc-virtual-port-channel-en-nx-os/03-vpc_back-to-back1.png"><img alt="" height="340" loading="lazy" src="/assets/img/posts/vpc-virtual-port-channel-en-nx-os/01-vpc_back-to-back1.png" width="640"/></a></div><br/>vPC (Virtual Port-Channel) on NX-OS<p>Arriba se muestran las conexiones vPC entre el núcleo y un conjunto de switches de distribución. Debido a otras limitaciones de configuración, todo el enrutamiento y HSRP está configurado en el núcleo. Los switches 3560X son switches L2 para proporcionar gestión fuera de banda para todos los switches en los racks utilizando VLAN 99. Pensamos que los puertos de gestión estarían mejor servidos como interfaces OOB en lugar de utilizarlos para enlaces keep-alive. Además, al mover los enlaces keep-alive a interfaces normales, pudimos proporcionar redundancia con dos enlaces frente a uno.</p><h2>Configuracion</h2><p>VPC Peer-Link en el CORE</p><p>*En todos los switches con NX-OS, es necesario configurar lo siguiente*.</p><pre>feature vpc
-feature hsrp
-feature lacp</pre><p>Configuración de dominios y Switch de VPC</p><p>SW-CORE-A</p><pre>vpc domain 10
-peer-switch
-role priority 120
-system-priority 1024
-peer-keepalive destination 10.199.199.2 source 10.199.199.1 vrf vpc-keepalive
-delay restore 10
-peer-gateway
-auto-recovery reload-delay 300
-ip arp synchronize</pre><p>SW-CORE-B</p><pre>vpc domain 10
-peer-switch
-role priority 150     *lower priority wins*
-system-priority 1024
-peer-keepalive destination 10.199.199.1 source 10.199.199.2 vrf vpc-keepalive
-delay restore 10
-peer-gateway
-auto-recovery reload-delay 300
-ip arp synchronize</pre><p>SW-CORE-A</p><pre>interface port-channel99
-description VPC Peer Link - SW-CORE-B
-switchport mode trunk
-switchport trunk allowed vlan 1-499,501-4094
-spanning-tree port type network
-vpc peer-link
-</pre><p>SW-CORE-B</p><pre>interface port-channel99
-description VPC Peer Link-SW-CORE-A
-switchport mode trunk
-switchport trunk allowed vlan 1-499,501-4094
-spanning-tree port type network
-vpc peer-link</pre><p>Miembros Puerto-Canal (Igual en ambos switches)</p><pre>99    Po99(SU)    Eth      LACP      Eth1/47(P)   Eth1/48(P)</pre><p>VPC Peer Link en la capa de distribución</p><p>SW-DIST-A</p><pre>interface port-channel1
-description VPC Peer Link - SW-DIST-B
-switchport mode trunk
-spanning-tree port type network
-vpc peer-link</pre><p>SW-DIST-B</p><pre>interface port-channel1
-description VPC Peer Link - SW-DIST-A
-switchport mode trunk
-spanning-tree port type network
-vpc peer-link</pre><p>Miembros Puerto-Canal (Igual en ambos switches)</p><pre>1     Po1(SU)     Eth       LACP      Eth1/29(P)   Eth1/30(P)   </pre><p>Enlaces VPC Peer-Keepalive en el Core</p><p>Estos enlaces necesitan estar en su propia tabla VRF y las interfaces necesitan ser de Capa3. También es realmente un placer poder utilizar la notación CIDR en lugar de teclear la máscara de subred en los comandos NX-OS.</p><p>SW-CORE-A</p><pre>interface port-channel910
-no switchport
-speed 1000
-vrf member vpc-keepalive
-ip address 10.199.199.1/30</pre><p>SW-CORE-B</p><pre>interface port-channel910
-no switchport
-speed 1000
-vrf member vpc-keepalive
-ip address 10.199.199.2/30</pre><p>Miembros de Port-Channel para Keepalive</p><pre>910   Po910(RU)   Eth      NONE      Eth1/39(P)   Eth1/40(P) 
-</pre><p>Configuración de la interfaz de miembros</p><pre>interface Ethernet#/#
-description keep-alive: SW-CORE-# &lt;&gt; SW-CORE-#
-no switchport
-vrf member vpc-keepalive
-channel-group 910         *lacp*
-no shutdown</pre><p>Keepalives de pares para distribución</p><p>SW-DIST-A</p><pre>interface port-channel920
-description keep-alive: SW-DIST-A &lt;&gt; SW-DIST-B
-no switchport
-vrf member vpc-keepalive
-ip address 10.199.199.13/30</pre><p>SW-DIST-B</p><pre>interface port-channel920
-description keep-alive: SW-DIST-B &lt;&gt; SW-DIST-A
-no switchport
-vrf member vpc-keepalive
-ip address 10.199.199.12/30</pre><p>Miembros de Port-Channel para Keepalive</p><pre>920   Po920(RU)   Eth      NONE      Eth1/2(P)    Eth1/4(P) </pre><p>Interfaz de miembros (igual para todos)</p><pre>interface Ethernet#/#
-no switchport
-vrf member vpc-keepalive
-channel-group 920        *lacp*
-no shutdown</pre><p>Esto resume una instalación básica de un dominio VPC con cuatro conmutadores Nexus que ejecutan NX-OS.</p><p><a href="https://staticwifi.wordpress.com/2017/02/02/vpc-hsrp-with-the-nexus-9k/">vPC &amp; HSRP with the Nexus 9K | StaticWiFi (wordpress.com)</a></p><div class="separator" style="text-align: center"><iframe allowfullscreen="" class="BLOG_video_class" height="266" loading="lazy" src="https://www.youtube.com/embed/k_cYoOKx1os" width="519" youtube-src-id="k_cYoOKx1os"></iframe></div><br/><div class="separator" style="text-align: center"><br/></div><br/><p><br/></p>
+<p>En un datacenter quieres que cada switch de acceso tenga dos uplinks, uno a cada switch de distribución, para sobrevivir a la caída de uno. Sin nada especial, Spanning Tree bloquea uno de los dos y pierdes la mitad del ancho de banda. Un port-channel normal no sirve, porque sus miembros tienen que terminar en el mismo switch.</p>
+<p><b>vPC (virtual Port-Channel)</b> resuelve eso en los Nexus. Dos Nexus se coordinan para que, hacia abajo, parezcan un solo switch. El equipo de acceso arma un port-channel corriente con un cable a cada Nexus, usa los dos a la vez y Spanning Tree no bloquea nada.</p>
+
+<p><img alt="Topología del laboratorio de vPC: N9K-1 y N9K-2 unidos por el peer-link Po1 en Eth1/49 y Eth1/50, y SW-ACC conectado a ambos con el port-channel 20" loading="lazy" src="/assets/img/posts/vpc-virtual-port-channel-en-nx-os/topologia.png" width="1200" height="630"></p>
+
+<h2>Las piezas de un vPC</h2>
+<ul>
+<li><b>Dominio vPC:</b> un número que identifica la pareja. Los dos Nexus usan el mismo.</li>
+<li><b>Peer-keepalive:</b> un enlace de capa 3, normalmente por mgmt0, por donde cada Nexus confirma que el otro sigue vivo. No lleva datos.</li>
+<li><b>Peer-link:</b> un port-channel entre los dos Nexus que sincroniza tablas MAC y estados, y lleva tráfico solo cuando hace falta.</li>
+<li><b>Puertos vPC:</b> los port-channel hacia los equipos de abajo. Cada uno tiene un número de vPC que debe coincidir en los dos Nexus.</li>
+</ul>
+<p>La separación entre keepalive y peer-link es lo que evita el peor escenario: si el peer-link se cae pero el keepalive sigue, el secundario sabe que el primario está vivo y apaga sus puertos vPC para no partir la red en dos.</p>
+
+<h2>Paso 1: funciones y keepalive (en los dos Nexus)</h2>
+<pre>N9K-1(config)# feature lacp
+N9K-1(config)# feature vpc
+N9K-1(config)# interface mgmt0
+N9K-1(config-if)# ip address 10.0.0.1/24</pre>
+<p>En NX-OS, mgmt0 ya vive en el VRF management. En N9K-2 lo mismo con 10.0.0.2. Prueba con <code>ping 10.0.0.2 vrf management</code> antes de seguir.</p>
+
+<h2>Paso 2: el dominio vPC</h2>
+<pre>N9K-1(config)# vpc domain 10
+N9K-1(config-vpc-domain)# role priority 100
+N9K-1(config-vpc-domain)# peer-keepalive destination 10.0.0.2 source 10.0.0.1 vrf management
+N9K-1(config-vpc-domain)# peer-gateway
+N9K-1(config-vpc-domain)# auto-recovery
+N9K-1(config-vpc-domain)# ip arp synchronize</pre>
+<p>En N9K-2: <code>role priority 200</code> y las IP invertidas en el keepalive. La prioridad más baja gana el rol primario. <code>peer-gateway</code> evita problemas con equipos que responden a la MAC física del Nexus en vez de la virtual, y <code>auto-recovery</code> permite que un Nexus levante sus vPC si arranca solo después de un corte total.</p>
+
+<h2>Paso 3: el peer-link</h2>
+<pre>N9K-1(config)# interface ethernet1/49-50
+N9K-1(config-if-range)# switchport mode trunk
+N9K-1(config-if-range)# channel-group 1 mode active
+N9K-1(config-if-range)# exit
+N9K-1(config)# interface port-channel1
+N9K-1(config-if)# switchport mode trunk
+N9K-1(config-if)# spanning-tree port type network
+N9K-1(config-if)# vpc peer-link</pre>
+<p>Igual en N9K-2. Usa al menos dos enlaces de 10 Gbps o más para el peer-link; si se cae, todos los vPC del secundario se apagan.</p>
+
+<h2>Paso 4: el vPC hacia el switch de acceso</h2>
+<pre>N9K-1(config)# interface ethernet1/1
+N9K-1(config-if)# switchport mode trunk
+N9K-1(config-if)# channel-group 20 mode active
+N9K-1(config-if)# exit
+N9K-1(config)# interface port-channel20
+N9K-1(config-if)# switchport mode trunk
+N9K-1(config-if)# vpc 20</pre>
+<p>Igual en N9K-2. El número del <code>vpc</code> es el que une los dos lados; por orden, uso el mismo que el del port-channel.</p>
+<p>En SW-ACC, un port-channel de toda la vida:</p>
+<pre>SW-ACC(config)# interface range GigabitEthernet0/1 - 2
+SW-ACC(config-if-range)# channel-group 20 mode active
+SW-ACC(config-if-range)# exit
+SW-ACC(config)# interface Port-channel20
+SW-ACC(config-if)# switchport mode trunk</pre>
+
+<h2>Verificar</h2>
+<p>Salida de ejemplo, resumida:</p>
+<pre>N9K-1# show vpc brief
+vPC domain id                     : 10
+Peer status                       : peer adjacency formed ok
+vPC keep-alive status             : peer is alive
+Configuration consistency status  : success
+vPC role                          : primary
+Number of vPCs configured         : 1
+Peer Gateway                      : Enabled
+
+vPC Peer-link status
+id    Port   Status Active vlans
+--    ----   ------ ------------
+1     Po1    up     1,10,20
+
+vPC status
+Id    Port   Status Consistency Reason    Active vlans
+--    ----   ------ ----------- ------    ------------
+20    Po20   up     success     success   1,10,20</pre>
+<p>Lo que debe salir: <b>peer adjacency formed ok</b>, <b>peer is alive</b> y <b>success</b> en la consistencia. La salida exacta varía con la versión de NX-OS. Si algo no cuadra:</p>
+<pre>N9K-1# show vpc consistency-parameters global
+N9K-1# show vpc consistency-parameters vpc 20
+N9K-1# show port-channel summary</pre>
+
+<h2>Errores comunes</h2>
+<ul>
+<li><b>Keepalive por el peer-link.</b> Si los dos viajan por los mismos cables, una sola falla tumba ambos y los dos Nexus creen que el otro murió. El keepalive va por mgmt0 o por un enlace aparte.</li>
+<li><b>Inconsistencia tipo 1.</b> Si los dos Nexus difieren en algo crítico, como el modo de Spanning Tree o el MTU, los vPC se suspenden. <code>show vpc consistency-parameters</code> te dice cuál parámetro no coincide.</li>
+<li><b>Lista de VLAN distinta.</b> Si una VLAN está permitida en el vPC de un Nexus y no en el del otro, esa VLAN no pasa por el vPC.</li>
+<li><b>Puertos huérfanos.</b> Un servidor conectado a un solo Nexus en una VLAN de vPC pierde la conexión si se cae el peer-link. Conecta todo con doble enlace o revísalo con <code>show vpc orphan-ports</code>.</li>
+</ul>
+
+<h2>Resumen</h2>
+<pre>feature vpc
+vpc domain 10
+ peer-keepalive destination 10.0.0.2 source 10.0.0.1 vrf management
+ peer-gateway
+interface port-channel1
+ vpc peer-link
+interface port-channel20
+ vpc 20
+show vpc brief</pre>
+<p>Más laboratorios de redes, Linux y virtualización en el canal <a href="https://www.youtube.com/@casmitpro">CASMITPro</a>.</p>
 {% endraw %}

@@ -75,7 +75,7 @@ SW1(config-if-range)# ip dhcp snooping limit rate 15</pre>
 SW1(config)# errdisable recovery interval 300</pre>
 
 <h2>Verificar</h2>
-<p>Renueva la IP en PC1 y PC2 (en Windows, <code>ipconfig /release</code> y luego <code>ipconfig /renew</code>). Las dos deben quedar en 192.168.10.x con puerta de enlace 192.168.10.1. Luego revisa el switch:</p>
+<p>Renueva la IP en PC1 y PC2 (en Windows, <code>ipconfig /release</code> y luego <code>ipconfig /renew</code>). Las dos deben quedar en 192.168.10.x con puerta de enlace 192.168.10.1. Luego revisa el switch. Salidas de ejemplo:</p>
 <pre>SW1# show ip dhcp snooping
 Switch DHCP snooping is enabled
 DHCP snooping is configured on following VLANs:
@@ -83,7 +83,7 @@ DHCP snooping is configured on following VLANs:
 ...
 Interface                  Trusted    Allow option    Rate limit (pps)
 -----------------------    -------    ------------    ----------------
-GigabitEthernet0/1         yes        yes             unlimited
+GigabitEthernet0/1         yes        no              unlimited
 GigabitEthernet0/2         no         no              15
 GigabitEthernet0/3         no         no              15
 GigabitEthernet0/4         no         no              15</pre>

@@ -1,56 +1,102 @@
 ---
 layout: post
-title: "Configurar Acceso SSH Router/Switch Cisco"
+title: "Acceso SSH seguro en Cisco: ACL, tiempos de espera y bloqueo de intentos"
 date: 2024-10-13 22:52:00 -0400
-last_modified_at: 2025-06-26 00:29:40 -0400
+last_modified_at: 2026-12-19 00:00:00 -0400
 permalink: /2024/10/configurar-acceso-ssh-routerswitch-cisco.html
-description: "Telnet tiene una seria desventaja frente a SSH: todos los datos en la sesiones se trasmiten en texto plano, incluyendo la contraseña. SSH encripta todos…"
+description: "Activar SSH es el primer paso. Aquí lo endurecemos: solo la red de gestión puede entrar, las sesiones inactivas se cierran y los intentos fallidos bloquean el acceso."
 labels: ["Redes"]
-image: "/assets/img/posts/configurar-acceso-ssh-routerswitch-cisco/01-AVvXsEjQ8WTs3NCLTjhNVj6JAXc38yV0q792UHdbXacnUY_IO2wkRqTCqFJtB82NmLcajn2CPGpnQawNSAkjGr4NDHCM98Dmdadzo2XSMugKIKuUR-t1P26vY5QTrk6RSC1Y1wlNtB5Wn5nRqYFqirZs04Ff6WpAmHGhM0x5SsxE-wbSVRIDhBRLCZlVodD0AW88_w640-h519.png"
-thumb: "/assets/img/posts/configurar-acceso-ssh-routerswitch-cisco/02-AVvXsEjQ8WTs3NCLTjhNVj6JAXc38yV0q792UHdbXacnUY_IO2wkRqTCqFJtB82NmLcajn2CPGpnQawNSAkjGr4NDHCM98Dmdadzo2XSMugKIKuUR-t1P26vY5QTrk6RSC1Y1wlNtB5Wn5nRqYFqirZs04Ff6WpAmHGhM0x5SsxE-wbSVRIDhBRLCZlVodD0AW88_w800-h500-p-k-no-nu.png"
-snippet: "Telnet tiene una seria desventaja frente a SSH: todos los datos en la sesiones se trasmiten en texto plano, incluyendo la contraseña. SSH encripta todos los datos transmitidos entre el cliente SSH y el servidor,…"
+image: "/assets/img/posts/configurar-acceso-ssh-routerswitch-cisco/topologia.png"
+thumb: "/assets/img/posts/configurar-acceso-ssh-routerswitch-cisco/topologia.png"
+snippet: "Tener SSH activo no basta si cualquier equipo de la red puede intentar entrar. Con una ACL en las líneas VTY, tiempos de espera y bloqueo de intentos, el router solo atiende a quien debe."
 ---
 {% raw %}
-<div class="separator" style="text-align: center"><a href="/assets/img/posts/configurar-acceso-ssh-routerswitch-cisco/03-AVvXsEjQ8WTs3NCLTjhNVj6JAXc38yV0q792UHdbXacnUY_IO2wkRqTCqFJtB82NmLcajn2CPGpnQawNSAkjGr4NDHCM98Dmdadzo2XSMugKIKuUR-t1P26vY5QTrk6RSC1Y1wlNtB5Wn5nRqYFqirZs04Ff6WpAmHGhM0x5SsxE-wbSVRIDhBRLCZlVodD0AW88.png"><img alt="" height="519" loading="lazy" src="/assets/img/posts/configurar-acceso-ssh-routerswitch-cisco/01-AVvXsEjQ8WTs3NCLTjhNVj6JAXc38yV0q792UHdbXacnUY_IO2wkRqTCqFJtB82NmLcajn2CPGpnQawNSAkjGr4NDHCM98Dmdadzo2XSMugKIKuUR-t1P26vY5QTrk6RSC1Y1wlNtB5Wn5nRqYFqirZs04Ff6WpAmHGhM0x5SsxE-wbSVRIDhBRLCZlVodD0AW88_w640-h519.png" width="640"/></a></div><br/>Telnet tiene una seria desventaja frente a SSH: todos los datos en la sesiones se trasmiten en texto plano, incluyendo la contraseña.<p>SSH encripta todos los datos transmitidos entre el cliente SSH y el servidor, protegiendo así los datos y las contraseñas.</p><p>SSH utiliza el puerto bien conocido 22/TCP.</p><h3>Ejemplo: Agregando la Configuración SSH a la Configuración de un Usuario Local</h3><pre>SW1# configure terminal
-Enter configuration commands, one per line. End with CNTL/Z.
-!
-! Paso1. El hostname ya etsa configurado, pero se repite para reafirmar
-! el paso.
-!
-SW1(config)# hostname SW1
-SW1(config)# ip domain-name ejemplo.com
-SW1(config)# crypto key generate rsa
-The name for the keys will be: SW1.ejemplo.com
-Choose the size of the key modulus in the range of 360 to 2048 for your
-General Purpose Keys. Choosing a key modulus greater than 512 may take
-a few minutes.
+<p>Activar SSH es el primer paso, y lo explico en <a href="/2026/12/como-configurar-ssh-en-un-router-o.html">Cómo configurar SSH en un router o switch Cisco paso a paso</a>. Pero un router con SSH abierto a toda la red sigue expuesto: cualquier PC puede probar contraseñas, y una sesión olvidada abierta en una laptop es una puerta sin llave.</p>
+<p>En esta guía endurecemos ese acceso con cuatro medidas: solo la red de gestión puede conectarse, las contraseñas se guardan con un hash fuerte, las sesiones inactivas se cierran y los intentos fallidos bloquean el login por un rato.</p>
 
-How many bits in the modulus [512]: 1024
-% Generating 1024 bit RSA keys, keys will be non-exportable...
-[OK] (elapsed time was 4 seconds)
-SW1(config)#
-!
-! Optionalmente, configura la versión SSH a la versión 2
-!
-SW1(config)# ip ssh version 2
-!
-! El paso siguiente, configurar la líneas vty para el soporte de usuario local,
-! de igual manera que en la configuración de Telnet
-!
-SW1(config)# line vty 0 15
-SW1(config-line)# login local
-SW1(config-line)# exit
-!
-! Se definen los ususarios locales tal como en Telnet
-!
-SW1(config)# username wendell password odom
-SW1(config)# username chris password youdaman
-SW1(config)# ^Z
-SW1#</pre><p>Nota: Puedes deshabilitar <a href="https://ccnadesdecero.com/curso/como-configurar-telnet-en-cisco/">Telnet</a> si lo deseas para tener mayor seguridad, de la misma manera se puede deshabilitar SSH. Para hacer esto utiliza el dentro de vty el subcomando transport input {all | none | telnet | ssh}.</p><p>transport input all or transport input telnet ssh: Soporta ambos, Telnet y SSH<br/>transport input none: No soporta a ninguno<br/>transport input telnet: Soporta sólo Telnet<br/>transport input ssh: Soporta sólo SSH</p><h4>Pasos para configurar SSH en Cisco</h4><ol><li>Configura el switch para generar un par de llaves (keys) públicas y privadas que coincidan entre ellas para utilizan en la encriptación:<ol><li>Si no esta configurado, configura un hostname en el modo de configuración global.</li><li>Si no esta configurado, configura el nombre de dominio con el comando ip domain-name en el modo de configuración global.</li><li>Ingresa el comando crypto key generate rsa en el modo de configuración global para generar una llave. (Utiliza al menos una llave de 768-bit para poder soportar la versión 2 de SSH.)</li></ol></li><li>(Opcional) Utiliza el comando  ip ssh version 2 en el modo de configuración global para que no admita la versión 1 y 2 de SSH y sólo admita SSHv2.</li><li>(Opcional) Si no esta configurado con la especificaciones que deseas, configura la líneas vty para aceptar SSH y también Telnet:<ol><li>Utiliza el comando transport input ssh en el modo de configuración line vty para permitir sólo SSH.</li><li>Utiliza el comando transport input all (por defecto) o el comando transport input telnet ssh en el <a href="https://ccnadesdecero.com/curso/modos-de-acceso-y-configuracion/">modo de configuración</a> line vty para permitir tanto SSH como Telnet.</li></ol></li><li>Utiliza varios comandos en el modo de configuración line vty para configurar el nombre de usuario y autenticación mencionado antes en éste artículo.</li></ol><h4>Ver el estado del servidor SSH</h4><pre>SW1# show ip ssh
+<p><img alt="Topología: PC-ADMIN en la red de gestión 192.168.99.0/24 puede entrar por SSH a R1; PC-USUARIO en la VLAN 10 es rechazada" loading="lazy" src="/assets/img/posts/configurar-acceso-ssh-routerswitch-cisco/topologia.png" width="1200" height="630"></p>
+
+<h2>El laboratorio</h2>
+<ul>
+<li><b>R1:</b> router con la subinterfaz Gi0/0.99 en 192.168.99.1 (VLAN 99, gestión).</li>
+<li><b>PC-ADMIN:</b> 192.168.99.10, en la VLAN 99. Debe poder entrar.</li>
+<li><b>PC-USUARIO:</b> 192.168.10.20, en la VLAN 10. No debe poder entrar.</li>
+</ul>
+<p>Partimos de un R1 que ya tiene hostname, dominio y claves RSA de 2048 bits, como en la guía básica.</p>
+
+<h2>Paso 1: SSH versión 2 y parámetros de sesión</h2>
+<pre>R1(config)# ip ssh version 2
+R1(config)# ip ssh time-out 60
+R1(config)# ip ssh authentication-retries 3</pre>
+<p>Con esto, quien abre la conexión tiene 60 segundos para autenticarse y tres intentos por conexión.</p>
+
+<h2>Paso 2: usuario con un hash fuerte</h2>
+<pre>R1(config)# username admin privilege 15 algorithm-type scrypt secret TuClaveLarga</pre>
+<p>El tipo <b>scrypt</b> (tipo 9) es mucho más resistente que el MD5 de <code>secret</code> a secas. Existe desde IOS 15.3; si tu equipo es más viejo y no acepta <code>algorithm-type</code>, usa <code>username admin privilege 15 secret TuClaveLarga</code>. Nunca uses <code>password</code>, que se guarda casi en texto plano.</p>
+
+<h2>Paso 3: solo la red de gestión</h2>
+<pre>R1(config)# ip access-list standard GESTION-SSH
+R1(config-std-nacl)# permit 192.168.99.0 0.0.0.255
+R1(config-std-nacl)# deny any log
+R1(config-std-nacl)# exit</pre>
+<p>El <code>deny any log</code> es opcional pero útil: cada intento rechazado queda en el log con la IP de origen.</p>
+
+<h2>Paso 4: las líneas VTY</h2>
+<pre>R1(config)# line vty 0 15
+R1(config-line)# transport input ssh
+R1(config-line)# login local
+R1(config-line)# access-class GESTION-SSH in
+R1(config-line)# exec-timeout 10 0
+R1(config-line)# exit</pre>
+<p>Uso <code>vty 0 15</code>, no <code>0 4</code>. Muchos equipos tienen 16 líneas, y si solo configuras las primeras cinco, las otras once quedan con lo que traían por defecto. <code>access-class</code> aplica la ACL a las conexiones que entran al router, y <code>exec-timeout 10 0</code> cierra la sesión tras 10 minutos sin actividad.</p>
+<p>Aprovecha y pon también un tiempo de espera en la consola:</p>
+<pre>R1(config)# line con 0
+R1(config-line)# exec-timeout 10 0
+R1(config-line)# logging synchronous</pre>
+
+<h2>Paso 5: bloquear después de varios intentos fallidos</h2>
+<pre>R1(config)# login block-for 120 attempts 3 within 60
+R1(config)# login on-failure log
+R1(config)# login on-success log</pre>
+<p>Si hay 3 intentos fallidos en 60 segundos, el router deja de aceptar logins por 120 segundos. Eso frena a quien prueba contraseñas en automático. Los dos últimos comandos dejan registro de cada login, bueno o malo.</p>
+<p>Un cuidado: durante el bloqueo tampoco entras tú. Si quieres que la red de gestión no se bloquee nunca, agrega <code>login quiet-mode access-class GESTION-SSH</code>.</p>
+
+<h2>Verificar</h2>
+<p>Desde PC-ADMIN la conexión debe funcionar:</p>
+<pre>C:\&gt; ssh -l admin 192.168.99.1</pre>
+<p>Desde PC-USUARIO debe ser rechazada antes de pedir contraseña. En el router (salida de ejemplo):</p>
+<pre>R1# show ip ssh
 SSH Enabled - version 2.0
-Authentication timeout: 120 secs; Authentication retries: 3</pre><div style="text-align: left">Ver los usuarios SSH</div><pre>SW1# show ssh
-Connection   Version   Mode   Encryption   Hmac        State              Username
-0            2.0       IN     aes128-cbc   hmac-sha1   Session started    wendell
-0            2.0       OUT    aes128-cbc   hmac-sha1   Session started    wendell
-%No SSHv1 server connections running.</pre><p><a href="https://ccnadesdecero.com/curso/como-configurar-ssh-en-cisco/">Cómo Configurar SSH en Cisco - CCNA Desde Cero</a></p>
+Authentication timeout: 60 secs; Authentication retries: 3
+
+R1# show access-lists GESTION-SSH
+Standard IP access list GESTION-SSH
+    10 permit 192.168.99.0, wildcard bits 0.0.0.255 (4 matches)
+    20 deny   any log (2 matches)
+
+R1# show login
+R1# show login failures</pre>
+<p>Los contadores de la ACL te dicen cuántas veces entró y cuántas fue rechazada cada regla. <code>show login failures</code> lista los intentos fallidos con usuario e IP.</p>
+
+<h2>Errores comunes</h2>
+<ul>
+<li><b>Te dejas fuera a ti mismo.</b> Si aplicas la ACL desde una IP que no está permitida, la sesión actual sigue, pero la próxima no. Antes de guardar, abre una segunda sesión desde la red de gestión para confirmar. Si algo sale mal, <code>reload in 10</code> antes del cambio te da una salida: si no lo cancelas con <code>reload cancel</code>, el equipo vuelve a la configuración guardada.</li>
+<li><b>Configurar solo vty 0 4.</b> Las líneas 5 a 15 quedan con Telnet o sin ACL.</li>
+<li><b>ACL extendida en access-class.</b> Funciona, pero en las VTY el campo de destino no aporta nada. Una estándar es más simple de leer.</li>
+<li><b>No guardar.</b> <code>copy running-config startup-config</code> al terminar.</li>
+</ul>
+
+<h2>Resumen</h2>
+<pre>ip ssh version 2
+username admin privilege 15 algorithm-type scrypt secret TuClaveLarga
+ip access-list standard GESTION-SSH
+ permit 192.168.99.0 0.0.0.255
+ deny any log
+line vty 0 15
+ transport input ssh
+ login local
+ access-class GESTION-SSH in
+ exec-timeout 10 0
+login block-for 120 attempts 3 within 60</pre>
+<p>Más laboratorios de redes, Linux y virtualización en el canal <a href="https://www.youtube.com/@casmitpro">CASMITPro</a>.</p>
 {% endraw %}

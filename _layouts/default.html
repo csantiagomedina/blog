@@ -10,18 +10,10 @@
   <title>CASMITPro | Tutoriales de redes, Linux y Cisco paso a paso</title>
   <meta name="description" content="{{ site.description }}">
   {%- endif %}
-  {%- comment -%} canonical y og:url apuntan a la entrada original en Blogger (www.casmitpro.edu.do) {%- endcomment -%}
-  {%- capture seo_html %}{% seo %}{% endcapture -%}
-  {%- assign blog_root = site.url | append: site.baseurl | append: "/" -%}
-  {%- assign orig_root = site.url | append: "/" -%}
-  {%- assign seo_html = seo_html | replace: blog_root, orig_root -%}
-  {%- if page.label %}{% assign lbl_a = "label/" | append: page.label | append: "/" %}{% assign lbl_b = "label/" | append: page.label %}{% assign seo_html = seo_html | replace: lbl_a, lbl_b %}{% endif %}
-  {%- assign asset_www = orig_root | append: "assets/" -%}
-  {%- assign seo_html = seo_html | replace: asset_www, "https://blog.casmitpro.edu.do/assets/" -%}
-  {{ seo_html }}
+  {% seo %}
   {%- if page.layout == "post" %}
   <meta content="summary_large_image" name="twitter:card">
-  {%- if page.image and page.image != "" %}<meta property="og:image" content="{% if page.image contains '://' %}{{ page.image }}{% else %}https://blog.casmitpro.edu.do{{ page.image }}{% endif %}">{% endif %}
+  {%- if page.image and page.image != "" %}<meta property="og:image" content="{% if page.image contains '://' %}{{ page.image }}{% else %}{{ site.url }}{{ page.image }}{% endif %}">{% endif %}
   {%- endif %}
   <meta content="strict-origin-when-cross-origin" name="referrer">
   <link rel="icon" type="image/png" sizes="32x32" href="{{ site.baseurl }}/assets/img/favicon-32.png?v=4">

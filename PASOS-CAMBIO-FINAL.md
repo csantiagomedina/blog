@@ -1,35 +1,26 @@
-# Plan del blog en GitHub (subdominio blog.casmitpro.edu.do)
+# Paso del dominio principal a GitHub (casmitpro.edu.do)
 
-Plan acordado con Carlos (18 dic 2026):
-- **Blogger se queda** con el dominio raíz `www.casmitpro.edu.do`. No se toca, no se borra
-  (además, las imágenes de las entradas siguen alojadas en Google).
-- **Este repo** queda en `https://csantiagomedina.github.io/blog/` para pruebas, y más adelante en `https://blog.casmitpro.edu.do/`.
-- **Contenido duplicado:** cada página lleva `<link rel="canonical">` (y `og:url`) apuntando a la misma
-  dirección en `https://www.casmitpro.edu.do/`, así Google toma la de Blogger como la original.
-  Se hace en `_layouts/default.html`, a partir de `url` en `_config.yml`.
+Decisión de Carlos (19 dic 2026): el blog queda en `https://casmitpro.edu.do` (sin www).
+GitHub manda `www.casmitpro.edu.do` a esa dirección. Blogger queda privado como respaldo; no se borra.
+Las imágenes ya están en este repo (`assets/img/posts/`), así que no dependen de Blogger.
 
-Nada de esto se hace sin el OK de Carlos.
+## Pasos de Carlos, en orden
+1. **MiDominio.do, raíz (@):** borrar los 4 registros A de Blogger (216.239.32.21, .34.21, .36.21, .38.21)
+   y crear 4 registros A: 185.199.108.153, 185.199.109.153, 185.199.110.153, 185.199.111.153.
+2. **MiDominio.do, www:** CNAME `www` → `csantiagomedina.github.io` (hoy va a ghs.google.com).
+   No tocar ccna, linux, portafolio, blog ni el CNAME de verificación de Google.
+3. **GitHub, repo blog:** Settings > Pages > Custom domain: `casmitpro.edu.do` > Save.
+   Cuando se active, marcar **Enforce HTTPS**.
+4. **Blogger:** Configuración > quitar el dominio personalizado y poner el blog en privado. No borrarlo.
 
-## Cuando quiera pasar a blog.casmitpro.edu.do
+## Lo que se publica después (rama dominio-principal)
+- `_config.yml`: `url: "https://casmitpro.edu.do"`.
+- Se quita el canonical a Blogger: cada página apunta a sí misma en casmitpro.edu.do.
+- `CNAME`: `casmitpro.edu.do`. Política de privacidad con la dirección nueva.
+- Los botones de compartir y la imagen de vista previa pasan solos a casmitpro.edu.do.
+- Enlaces del portafolio y de los simuladores: de `blog.casmitpro.edu.do` a `casmitpro.edu.do`.
 
-1. **DNS en MiDominio.do:** crear `CNAME blog → csantiagomedina.github.io.` (igual que `ccna`, `linux` y `portafolio`). No tocar `www` ni la raíz.
-2. **`_config.yml`:** cambiar `baseurl: "/blog"` por `baseurl: ""`. Dejar `url: "https://www.casmitpro.edu.do"` mientras Blogger sea el original
-   (así el canonical sigue apuntando a Blogger).
-3. **GitHub:** Settings > Pages > Custom domain: `blog.casmitpro.edu.do` > Save (crea el archivo `CNAME`). Esperar el certificado y marcar **Enforce HTTPS**.
-   El dominio `casmitpro.edu.do` ya está verificado en GitHub.
-4. **Verificar:** abrir 3-4 entradas y las categorías en `https://blog.casmitpro.edu.do/`.
-
-## Opcional después
-
-- **Comentarios con Giscus** (los de Blogger no pasan):
-  Settings del repo > General > Features: activar **Discussions**; instalar la app https://github.com/apps/giscus solo para `blog`;
-  en https://giscus.app poner `csantiagomedina/blog`, mapeo "pathname", categoría "Announcements";
-  copiar `data-repo-id` y `data-category-id` a la sección `giscus` de `_config.yml`.
-- **AdSense:** el `ads.txt` vale en el dominio raíz (Blogger) y cubre los subdominios. Si se quieren anuncios aquí,
-  agregar `blog.casmitpro.edu.do` en AdSense > Sitios y pegar el código en `_layouts/default.html` antes de `</head>`.
-- **Search Console:** no hace falta enviar nada mientras el canonical apunte a Blogger.
-
-## Si algún día el blog de GitHub pasa a ser el principal
-
-- Cambiar `url` en `_config.yml` a la dirección nueva (el canonical apuntará a ella).
-- Quitar el dominio en Blogger y redirigir, enviar `sitemap.xml` en Search Console y subir `ads.txt` a la raíz del repo.
+## Después
+- Search Console: agregar la propiedad `casmitpro.edu.do` y enviar `https://casmitpro.edu.do/sitemap.xml`.
+- AdSense: cuando se active, subir `ads.txt` a la raíz de este repo con la línea que da AdSense.
+- El registro `blog` en MiDominio.do puede quedarse o borrarse; dejará de abrir el blog.

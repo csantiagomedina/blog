@@ -30,7 +30,7 @@
   <link href="https://cdnjs.cloudflare.com" rel="preconnect">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.8.2/css/all.min.css" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <link href="{{ site.baseurl }}/assets/css/main.css" rel="stylesheet">
+  <link href="{{ site.baseurl }}/assets/css/main.css?v={{ site.time | date: "%s" }}" rel="stylesheet">
   {% feed_meta %}
 </head>
 <body data-base="{{ site.baseurl }}" class="{{ page.body_class | default: layout.body_class | default: 'static_page' }}{% if page.url == '/' %} home{% endif %} demo-b">
@@ -89,6 +89,6 @@
     <button aria-checked="true" aria-label="Tema del sistema" data-theme-set="system" role="radio" title="Sistema" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><rect height="12" rx="2" width="18" x="3" y="4"/><path d="M8 20h8M12 16v4"/></svg></button>
   </div>
   <a aria-label="Volver arriba" href="#" id="back-top"><i class="fas fa-chevron-up"></i></a>
-  <script src="{{ site.baseurl }}/assets/js/main.js"></script>
+  <script src="{{ site.baseurl }}/assets/js/main.js?v={{ site.time | date: "%s" }}"></script>
 </body>
 </html>

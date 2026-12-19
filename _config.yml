@@ -1,7 +1,7 @@
 title: CASMITPro
 description: Tutoriales claros de redes, Linux, Cisco y virtualización. Guías paso a paso, laboratorios y consejos para profesionales y estudiantes de tecnología.
 url: "https://www.casmitpro.edu.do"
-baseurl: ""
+baseurl: "/blog"  # temporal: vista en csantiagomedina.github.io/blog. Volver a "" al poner el dominio
 lang: es
 locale: es_DO
 timezone: America/Santo_Domingo

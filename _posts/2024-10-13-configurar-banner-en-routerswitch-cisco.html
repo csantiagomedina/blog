@@ -1,26 +1,82 @@
 ---
 layout: post
-title: "Configurar banner en Router/Switch Cisco"
+title: "Banners en routers y switches Cisco: MOTD, login y exec"
 date: 2024-10-13 23:00:00 -0400
-last_modified_at: 2025-06-26 00:29:40 -0400
+last_modified_at: 2026-12-19 00:00:00 -0400
 permalink: /2024/10/configurar-banner-en-routerswitch-cisco.html
-description: "Para configurar un banner o mensaje de advertencia cuando queremos logarnos en un equipo debemos introducir el siguiente comando: Switch(config)#banner…"
+description: "Qué banner usar en un equipo Cisco, en qué momento aparece cada uno y qué texto poner para que sirva como aviso legal. Laboratorio con MOTD, login y exec."
 labels: ["Redes"]
-image: "/assets/img/posts/configurar-banner-en-routerswitch-cisco/01-Banner.png"
-thumb: "/assets/img/posts/configurar-banner-en-routerswitch-cisco/02-Banner.png"
-snippet: "Para configurar un banner o mensaje de advertencia cuando queremos logarnos en un equipo debemos introducir el siguiente comando: Switch(config)#banner motd Z Enter TEXT message. End with the character 'Z'.…"
+image: "/assets/img/posts/configurar-banner-en-routerswitch-cisco/topologia.png"
+thumb: "/assets/img/posts/configurar-banner-en-routerswitch-cisco/topologia.png"
+snippet: "Un banner es lo primero que ve quien se conecta a tu equipo. Bien usado, avisa que el acceso es solo para personal autorizado y le dice al técnico en qué equipo está antes de tocar nada."
 ---
 {% raw %}
-<div class="separator" style="text-align: center"><a href="/assets/img/posts/configurar-banner-en-routerswitch-cisco/03-Banner.png"><img alt="" height="376" loading="lazy" src="/assets/img/posts/configurar-banner-en-routerswitch-cisco/01-Banner.png" width="640"/></a></div><div><br/></div>Para configurar un banner o mensaje de advertencia cuando queremos logarnos en un equipo debemos introducir el siguiente comando:<pre><code>Switch(config)#banner motd Z
-Enter TEXT message.  End with the character 'Z'.
-######################################################################################################
+<p>Un banner es el texto que ve quien se conecta a un router o switch. Parece un detalle, pero cumple dos funciones serias: avisa que el acceso es solo para personal autorizado, y le dice al técnico en qué equipo está antes de que escriba un comando. Más de una caída se ha evitado porque el banner decía "CORE PRODUCCIÓN" en letras grandes.</p>
 
-        IMPORTANTE: ACCESO RESTRINGIDO!!!
+<p><img alt="Topología del laboratorio de banners: PC-ADMIN conectada a SW1 y SW1 conectado a R1 por SSH" loading="lazy" src="/assets/img/posts/configurar-banner-en-routerswitch-cisco/topologia.png" width="1200" height="630"></p>
 
-        Si no dispone de autorizacion para gestionar este equipo desconectese inmediatamente.
+<h2>Los tres banners y cuándo aparecen</h2>
+<ul>
+<li><b>banner motd</b> (message of the day): sale al conectarse, antes de pedir usuario. Sirve para avisos generales, como una ventana de mantenimiento.</li>
+<li><b>banner login</b>: sale antes del usuario y la contraseña. Es el lugar del aviso legal.</li>
+<li><b>banner exec</b>: sale después de entrar, cuando ya tienes el prompt. Úsalo para datos internos, como el nombre del equipo, su ubicación o a quién llamar.</li>
+</ul>
+<p>El orden exacto puede variar un poco según la versión de IOS y si entras por consola, Telnet o SSH. Por eso conviene probarlo en tu propio equipo, como haremos abajo.</p>
 
-        IPCONFIG.ES
+<h2>Cómo se escribe un banner</h2>
+<p>Todos usan la misma forma: el comando, un carácter delimitador, el texto y el mismo delimitador para cerrar.</p>
+<pre>R1(config)# banner login #
+Enter TEXT message.  End with the character '#'.
+texto del banner
+#</pre>
+<p>El delimitador puede ser cualquier carácter que <b>no</b> aparezca dentro del texto. Si usas <code>#</code> y luego escribes "piso #3", el banner se corta ahí. Yo uso <code>^</code> o <code>%</code>, que casi nunca salen en un aviso.</p>
 
-######################################################################################################
-Z</code></pre><p>Al introducir el commando «Switch(config)#banner motd Z» estamos indicando que el banner o mensaje de advertencia comenzará a partir de la letra «Z» y que finalizará igualmente con la misma letra «Z».</p><p>Este delimitador se puede aplicar con cualquier otra letra del abecedario, el resto del mensaje puede ser personalizado como mejor se ajuste a las necesidades de la red o la empresa.</p><p>Como podéis observar es muy sencillo configurar una pequeña advertencia para aquellos curiosos que quieran conectarse a un equipo de nuestra red sin tener acceso legal a ellos.</p><p><br/></p><p><a href="https://nosololinux.es/configurar-un-banner-en-router-switch-cisco/">Configurar un banner en router/switch Cisco | nosololinux</a></p>
+<h2>Laboratorio: los tres banners en R1</h2>
+<p>Primero el aviso legal. Fíjate que no dice "Bienvenido": un texto de bienvenida puede leerse como una invitación a entrar.</p>
+<pre>R1(config)# banner login ^
+*********************************************************
+ ACCESO RESTRINGIDO
+ Este equipo es propiedad privada. Solo personal
+ autorizado. Toda actividad se registra y puede usarse
+ como evidencia.
+*********************************************************
+^</pre>
+<p>Ahora el MOTD, para un aviso temporal:</p>
+<pre>R1(config)# banner motd ^
+Mantenimiento programado: sábado de 1:00 a 3:00 AM.
+^</pre>
+<p>Y el exec, con variables que IOS rellena solo:</p>
+<pre>R1(config)# banner exec ^
+Equipo: $(hostname).$(domain)
+Linea: $(line)
+Cambios solo con ticket aprobado.
+^</pre>
+<p><code>$(hostname)</code> pone el nombre del equipo, <code>$(domain)</code> el dominio configurado con <code>ip domain-name</code> y <code>$(line)</code> la línea por la que entraste (con0, vty 0, etc.). Así puedes copiar el mismo banner en todos tus equipos sin editarlo.</p>
+
+<h2>Verificar</h2>
+<p>Cierra la sesión y vuelve a entrar, primero por consola y luego por SSH desde PC-ADMIN:</p>
+<pre>C:\&gt; ssh -l admin 192.168.1.1</pre>
+<p>Debes ver el aviso legal antes de la contraseña y el banner exec después de entrar. Para revisar lo que está configurado sin desconectarte:</p>
+<pre>R1# show running-config | section banner
+R1# show banner motd</pre>
+
+<h2>Quitar o desactivar un banner</h2>
+<pre>R1(config)# no banner motd</pre>
+<p>Si quieres que una línea en particular no muestre el MOTD o el exec (por ejemplo, las VTY que usa un sistema de monitoreo), se apaga en la línea:</p>
+<pre>R1(config)# line vty 0 4
+R1(config-line)# no motd-banner
+R1(config-line)# no exec-banner</pre>
+
+<h2>Errores comunes</h2>
+<ul>
+<li><b>Delimitador dentro del texto.</b> El banner queda cortado y el resto del texto se interpreta como comandos. Revisa con <code>show running-config | section banner</code>.</li>
+<li><b>Datos sensibles en el MOTD o el login.</b> Esos banners los ve cualquiera que llegue al prompt, incluso sin credenciales. No pongas modelos, versiones ni IPs internas ahí; eso va en el exec.</li>
+<li><b>Banners muy largos.</b> Algunos sistemas de monitoreo y scripts esperan un prompt y se confunden con avisos de 40 líneas. Mantenlos cortos.</li>
+</ul>
+
+<h2>Resumen</h2>
+<pre>banner login ^ aviso legal ^
+banner motd ^ aviso temporal ^
+banner exec ^ $(hostname) y datos internos ^</pre>
+<p>Más laboratorios de redes, Linux y virtualización en el canal <a href="https://www.youtube.com/@casmitpro">CASMITPro</a>.</p>
 {% endraw %}

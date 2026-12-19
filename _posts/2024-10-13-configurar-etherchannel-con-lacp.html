@@ -1,90 +1,96 @@
 ---
 layout: post
-title: "Configurar Etherchannel con LACP"
+title: "EtherChannel con LACP entre dos switches Cisco"
 date: 2024-10-13 23:21:00 -0400
-last_modified_at: 2025-06-26 00:33:42 -0400
+last_modified_at: 2026-12-19 00:00:00 -0400
 permalink: /2024/10/configurar-etherchannel-con-lacp.html
-description: "LCAP ( Link Aggregation Control Protocol) se utiliza para la agregación de enlaces entre múltiples nodos de red para aumentar el ancho de banda,…"
+description: "Cómo unir dos enlaces entre switches Cisco en un solo port-channel con LACP: requisitos, modos active y passive, troncal, balanceo de carga y errores comunes."
 labels: ["Redes"]
-image: "/assets/img/posts/configurar-etherchannel-con-lacp/01-LACP.png"
-thumb: "/assets/img/posts/configurar-etherchannel-con-lacp/02-LACP.png"
-snippet: "LCAP ( Link Aggregation Control Protocol) se utiliza para la agregación de enlaces entre múltiples nodos de red para aumentar el ancho de banda, garantizar la redundancia y la disponibilidad. Los modos de configuración…"
+image: "/assets/img/posts/configurar-etherchannel-con-lacp/topologia.png"
+thumb: "/assets/img/posts/configurar-etherchannel-con-lacp/topologia.png"
+snippet: "Si conectas dos switches con dos cables, Spanning Tree bloquea uno y lo dejas de usar. Con EtherChannel y LACP los dos enlaces trabajan como uno solo: sumas ancho de banda y, si uno se cae, el otro sigue pasando tráfico."
 ---
 {% raw %}
-<div class="separator" style="text-align: center"><a href="/assets/img/posts/configurar-etherchannel-con-lacp/03-LACP.png" imageanchor="1"><img alt="" height="314" loading="lazy" src="/assets/img/posts/configurar-etherchannel-con-lacp/01-LACP.png" width="640"/></a></div><p>LCAP ( Link Aggregation Control Protocol) se utiliza para la agregación de enlaces entre múltiples nodos de red para aumentar el ancho de banda, garantizar la redundancia y la disponibilidad. </p><p>Los modos de configuración son los siguientes:</p><ul><li>Activo: Habilitado para iniciar negociaciones con otros puertos.</li><li>Pasivo: No puede iniciar negociaciones, pero si responde a las negociaciones generadas por otros puertos.</li></ul><p>La siguiente tabla sirve como resumen para entender mejor de qué manera se establece un Etherchannel:</p><div><figure class="aligncenter"><img alt="" class="wp-image-235" decoding="async" height="79" loading="lazy" sizes="(max-width: 324px) 100vw, 324px" src="https://nosololinux.es/wp-content/uploads/2019/09/tabla-lacp.jpg" srcset="https://nosololinux.es/wp-content/uploads/2019/09/tabla-lacp.jpg 324w, https://nosololinux.es/wp-content/uploads/2019/09/tabla-lacp-300x73.jpg 300w" width="324"/></figure></div><p>Como podemos observar, dos puertos que se encuentren en el modo de operación pasivo nunca formará un Etherchannel. En cambio, las combinaciones activo-activo y activo-pasivo si podrán formarlo.</p><ul><li><figure><img alt="" class="wp-image-236" data-id="236" data-link="https://nosololinux.es/?attachment_id=236#main" decoding="async" fetchpriority="high" height="134" loading="lazy" sizes="(max-width: 491px) 100vw, 491px" src="https://nosololinux.es/wp-content/uploads/2019/09/switches-LACP.jpg" srcset="https://nosololinux.es/wp-content/uploads/2019/09/switches-LACP.jpg 491w, https://nosololinux.es/wp-content/uploads/2019/09/switches-LACP-350x96.jpg 350w, https://nosololinux.es/wp-content/uploads/2019/09/switches-LACP-300x82.jpg 300w" width="491"/></figure></li></ul><p>Configuramos el switch A:</p><pre><code>SWITCH_A(config)#interface range fastEthernet 0/1-4
-SWITCH_A(config-if-range)#channel-group 1 mode active 
-SWITCH_A(config-if-range)#no shutdown 
-SWITCH_A(config-if-range)#exit
+<p>Si conectas dos switches con dos cables, Spanning Tree bloquea uno para evitar un bucle. Ese cable queda de adorno hasta que el otro se caiga. Con <b>EtherChannel</b> los dos enlaces se agrupan en una sola interfaz lógica, el <b>port-channel</b>: Spanning Tree lo ve como un solo enlace, el tráfico se reparte entre ambos y, si un cable falla, el otro sigue funcionando sin esperar a que STP converja.</p>
+<p><b>LACP</b> (IEEE 802.3ad, hoy 802.1AX) es el protocolo que negocia ese grupo entre los dos switches. Es estándar, así que funciona también entre Cisco y otras marcas.</p>
 
-SWITCH_A(config)#interface port-channel 1
-SWITCH_A(config-if)#switchport mode trunk 
-SWITCH_A(config-if)#exit</code></pre><p>Configuramos el switch B:</p><pre><code>SWITCH_B(config)#interface range fastEthernet 0/1-4
-SWITCH_B(config-if-range)#channel-group 1 mode active 
-SWITCH_B(config-if-range)#no shutdown 
-SWITCH_B(config-if-range)#exit
+<p><img alt="Topología del laboratorio de EtherChannel: SW1 y SW2 unidos por Gi0/1 y Gi0/2 en el port-channel 1 con LACP" loading="lazy" src="/assets/img/posts/configurar-etherchannel-con-lacp/topologia.png" width="1200" height="630"></p>
 
-SWITCH_B(config)#interface port-channel 1
-SWITCH_B(config-if)#switchport mode trunk 
-SWITCH_B(config-if)#exit</code></pre><p>Podemos comprobar que el Etherchannel se ha configurado correctamente introduciendo el siguiente comando en los switches: show etherchannel summary</p><pre><code>SWITCH_A#sh etherchannel summary 
-Flags:  D - down        P - in port-channel
+<h2>Requisitos antes de empezar</h2>
+<p>Todas las interfaces del grupo, en los dos switches, deben coincidir en:</p>
+<ul>
+<li>Velocidad y dúplex.</li>
+<li>Modo: todas de acceso en la misma VLAN, o todas troncales.</li>
+<li>Si son troncales: VLAN nativa y lista de VLAN permitidas.</li>
+</ul>
+<p>Si una no coincide, el switch la suspende y el grupo queda con menos enlaces de los que esperas. Es el error más común, y lo vemos abajo.</p>
+
+<h2>Los modos de LACP</h2>
+<ul>
+<li><b>active:</b> el puerto inicia la negociación enviando paquetes LACP.</li>
+<li><b>passive:</b> el puerto responde, pero no inicia.</li>
+</ul>
+<p>Combinaciones: active con active forma el canal; active con passive también; passive con passive <b>no</b>, porque nadie empieza. Existe además el modo <code>on</code>, que fuerza el canal sin negociar. No lo mezcles con LACP: <code>on</code> de un lado y <code>active</code> del otro no forma el canal. Yo prefiero active en los dos lados, para que cualquiera de los dos pueda iniciar.</p>
+
+<h2>Laboratorio</h2>
+<p>SW1 y SW2 unidos por Gi0/1 y Gi0/2. En SW1 usamos active y en SW2 passive, para ver que la combinación funciona.</p>
+
+<h3>SW1</h3>
+<pre>SW1(config)# interface range GigabitEthernet0/1 - 2
+SW1(config-if-range)# shutdown
+SW1(config-if-range)# channel-group 1 mode active
+Creating a port-channel interface Port-channel 1
+SW1(config-if-range)# no shutdown
+SW1(config-if-range)# exit
+SW1(config)# interface Port-channel1
+SW1(config-if)# switchport trunk encapsulation dot1q
+SW1(config-if)# switchport mode trunk</pre>
+
+<h3>SW2</h3>
+<pre>SW2(config)# interface range GigabitEthernet0/1 - 2
+SW2(config-if-range)# shutdown
+SW2(config-if-range)# channel-group 1 mode passive
+SW2(config-if-range)# no shutdown
+SW2(config-if-range)# exit
+SW2(config)# interface Port-channel1
+SW2(config-if)# switchport trunk encapsulation dot1q
+SW2(config-if)# switchport mode trunk</pre>
+<p>Dos detalles. Apagar los puertos antes de agruparlos evita que STP o el canal reaccionen a medias mientras configuras. Y el comando <code>switchport trunk encapsulation dot1q</code> solo existe en switches que soportan ISL; en los demás, salta directo a <code>switchport mode trunk</code>. La configuración que haces en el port-channel se copia a las interfaces físicas del grupo.</p>
+
+<h2>Verificar</h2>
+<pre>SW1# show etherchannel summary
+Flags:  D - down        P - bundled in port-channel
         I - stand-alone s - suspended
-        H - Hot-standby (LACP only)
-        R - Layer3      S - Layer2
-        U - in use      f - failed to allocate aggregator
-        u - unsuitable for bundling
-        w - waiting to be aggregated
-        d - default port
-
-
-Number of channel-groups in use: 1
-Number of aggregators:           1
-
+        S - Layer2      U - in use
+...
 Group  Port-channel  Protocol    Ports
-------+-------------+-----------+----------------------------------------------
+------+-------------+-----------+-----------------------------
+1      Po1(SU)         LACP      Gi0/1(P)    Gi0/2(P)</pre>
+<p>Lo que buscas: <b>Po1(SU)</b>, que quiere decir capa 2 y en uso, y cada puerto con <b>(P)</b>, agrupado. Si ves <b>(s)</b> o <b>(I)</b>, ese puerto no entró al canal.</p>
+<pre>SW1# show lacp neighbor
+SW1# show interfaces Port-channel1 | include BW
+  MTU 1500 bytes, BW 2000000 Kbit/sec, DLY 10 usec,</pre>
+<p><code>show lacp neighbor</code> confirma que SW2 contesta, y el ancho de banda del port-channel debe ser la suma de los dos enlaces: 2 Gbps con dos puertos de 1 Gbps.</p>
 
-1      Po1(SU)           LACP   Fa0/1(P) Fa0/2(P) Fa0/3(P) Fa0/4(P) </code></pre><pre><code>SWITCH_B#sh etherc summary 
-Flags:  D - down        P - in port-channel
-        I - stand-alone s - suspended
-        H - Hot-standby (LACP only)
-        R - Layer3      S - Layer2
-        U - in use      f - failed to allocate aggregator
-        u - unsuitable for bundling
-        w - waiting to be aggregated
-        d - default port
+<h2>Cómo se reparte el tráfico</h2>
+<p>EtherChannel no divide cada paquete entre los cables. Calcula un hash con datos del tráfico (MAC, IP o puertos) y manda cada conversación siempre por el mismo enlace. Por eso una sola descarga grande no va al doble de velocidad; la ganancia se nota con muchos usuarios a la vez. Puedes ver y cambiar el método:</p>
+<pre>SW1# show etherchannel load-balance
+SW1(config)# port-channel load-balance src-dst-ip</pre>
+<p>Con tráfico entre muchas IP, <code>src-dst-ip</code> reparte mejor que el método por MAC que viene por defecto en varios modelos.</p>
 
+<h2>Errores comunes</h2>
+<ul>
+<li><b>Puerto suspendido (s).</b> Algo no coincide entre los miembros: VLAN permitidas, nativa, velocidad o modo. Compara con <code>show running-config interface</code> en cada puerto.</li>
+<li><b>passive en los dos lados.</b> No se forma el canal y los puertos quedan como (I), sueltos.</li>
+<li><b>Mezclar on con LACP.</b> Un lado en <code>on</code> no habla LACP, así que el otro nunca recibe respuesta.</li>
+<li><b>Configurar las físicas después.</b> Si cambias una VLAN en una interfaz física y no en el port-channel, la sacas del grupo. Haz los cambios en el port-channel.</li>
+</ul>
 
-Number of channel-groups in use: 1
-Number of aggregators:           1
-
-Group  Port-channel  Protocol    Ports
-------+-------------+-----------+----------------------------------------------
-
-1      Po1(SU)           LACP   Fa0/1(P) Fa0/2(P) Fa0/3(P) Fa0/4(P) </code></pre><p>Con el comando anterior podemos verificar que el Etherchannel está formado con los puertos del 1 al 4 de cada switch y que están funcionando correctamente.</p><p>Otro comando interesante sería el siguiente: show etherchannel port-channel</p><pre><code>SWITCH_A#show etherchannel port-channel
-                Channel-group listing:
-                ----------------------
-
-Group: 1
-----------
-                Port-channels in the group:
-                ---------------------------
-
-Port-channel: Po1    (Primary Aggregator)
-------------
-
-Age of the Port-channel   = 00d:00h:11m:27s
-Logical slot/port   = 2/1       Number of ports = 4
-GC                  = 0x00000000      HotStandBy port = null
-Port state          = Port-channel 
-Protocol            =   LACP
-Port Security       = Disabled
-
-Ports in the Port-channel:
-
-Index   Load   Port     EC state        No of bits
-------+------+------+------------------+-----------
-  0     00     Fa0/2    Active             0
-  0     00     Fa0/3    Active             0
-  0     00     Fa0/4    Active             0
-  0     00     Fa0/1    Active             0
-Time since last port bundled:    00d:00h:06m:04s    Fa0/1</code></pre><p>En la salida de dicho comando se mostrarán los port-channel que hay creados, que protocolo se está utilizando en cada uno de ellos, el estado de sus puertos….</p><p><br/></p><p><a href="https://nosololinux.es/configurar-portchannel-etherchannel-con-lacp/">Configurar Etherchannel con LACP | nosololinux</a></p>
+<h2>Resumen</h2>
+<pre>interface range GigabitEthernet0/1 - 2
+ channel-group 1 mode active
+interface Port-channel1
+ switchport mode trunk
+show etherchannel summary</pre>
+<p>Más laboratorios de redes, Linux y virtualización en el canal <a href="https://www.youtube.com/@casmitpro">CASMITPro</a>.</p>
 {% endraw %}

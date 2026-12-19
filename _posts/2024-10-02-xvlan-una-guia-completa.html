@@ -6,8 +6,8 @@ last_modified_at: 2026-12-19 00:00:00 -0400
 permalink: /2024/10/xvlan-una-guia-completa.html
 description: "Qué es VXLAN, cómo funciona (VNI, VTEP, UDP 4789, underlay y overlay), la diferencia entre flood-and-learn y BGP EVPN, y un laboratorio con dos Nexus 9000 con comandos de configuración y verificación."
 labels: ["Redes"]
-image: "/assets/img/posts/xvlan-una-guia-completa/topologia.png"
-thumb: "/assets/img/posts/xvlan-una-guia-completa/topologia.png"
+image: "/assets/img/posts/xvlan-una-guia-completa/laboratorio.jpg"
+thumb: "/assets/img/posts/xvlan-una-guia-completa/laboratorio.jpg"
 snippet: "VXLAN lleva tramas de capa 2 dentro de paquetes UDP sobre una red de capa 3. Así una misma VLAN se extiende entre switches que solo se ven por IP, con hasta 16 millones de segmentos en vez de 4094."
 ---
 {% raw %}
@@ -15,7 +15,7 @@ snippet: "VXLAN lleva tramas de capa 2 dentro de paquetes UDP sobre una red de c
 
 <p><b>VXLAN (Virtual Extensible LAN)</b> es un estándar (RFC 7348) que lleva tramas Ethernet de capa 2 dentro de paquetes UDP. Con eso, una misma VLAN puede existir en dos switches que solo se ven por IP, a través de una red enrutada. Es la base de casi todos los datacenter modernos con arquitectura spine-leaf.</p>
 
-<p><img alt="Laboratorio de VXLAN: LEAF-1 y LEAF-2, dos Nexus 9000 con loopback 10.10.10.1 y 10.10.10.2, unidos por un enlace de capa 3 10.1.1.0/30 con OSPF; sobre él va el túnel VXLAN por UDP 4789; HOST-A 192.168.100.10 en LEAF-1 Eth1/10 y HOST-B 192.168.100.20 en LEAF-2 Eth1/10, ambos en la VLAN 100" loading="lazy" src="/assets/img/posts/xvlan-una-guia-completa/topologia.png" width="1200" height="630"></p>
+<p><img alt="Laboratorio de VXLAN: LEAF-1 y LEAF-2, dos Nexus 9000 con loopback 10.10.10.1 y 10.10.10.2, unidos por un enlace de capa 3 10.1.1.0/30 con OSPF; sobre él va el túnel VXLAN por UDP 4789; HOST-A 192.168.100.10 en LEAF-1 Eth1/10 y HOST-B 192.168.100.20 en LEAF-2 Eth1/10, ambos en la VLAN 100" loading="lazy" src="/assets/img/posts/xvlan-una-guia-completa/laboratorio.jpg" width="1344" height="756"></p>
 
 <h2>Qué problema resuelve</h2>
 <ul>

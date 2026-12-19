@@ -6,15 +6,15 @@ last_modified_at: 2026-12-19 00:00:00 -0400
 permalink: /2024/10/configuracion-de-inter-vlan-routing.html
 description: "Cómo comunicar dos VLAN con un solo router y una troncal 802.1Q: subinterfaces, encapsulación, verificación con show y ping, errores comunes y cuándo usar un switch de capa 3."
 labels: ["Redes"]
-image: "/assets/img/posts/configuracion-de-inter-vlan-routing/topologia.png"
-thumb: "/assets/img/posts/configuracion-de-inter-vlan-routing/topologia.png"
+image: "/assets/img/posts/configuracion-de-inter-vlan-routing/laboratorio.jpg"
+thumb: "/assets/img/posts/configuracion-de-inter-vlan-routing/laboratorio.jpg"
 snippet: "Dos VLAN son dos redes distintas: sin un equipo de capa 3, PC1 nunca le llega a PC2. Con router-on-a-stick, un solo router y una troncal hacen el trabajo, con una subinterfaz por VLAN."
 ---
 {% raw %}
 <p>Cada VLAN es una red separada. Si PC1 está en la VLAN 10 y PC2 en la VLAN 20, el switch no los deja hablar entre sí, por más que estén conectados al mismo equipo. Para comunicarlos hace falta algo que enrute en capa 3: un router o un switch de capa 3.</p>
 <p><b>Router-on-a-stick</b> es la forma más simple de hacerlo con un router: un solo cable entre el router y el switch, configurado como troncal, y una <b>subinterfaz</b> en el router para cada VLAN. Es un clásico del CCNA y sigue siendo útil en sucursales pequeñas.</p>
 
-<p><img alt="Topología router-on-a-stick: R1 con subinterfaces Gi0/0.10 y Gi0/0.20 conectado por troncal a SW1, PC1 en la VLAN 10 y PC2 en la VLAN 20" loading="lazy" src="/assets/img/posts/configuracion-de-inter-vlan-routing/topologia.png" width="1200" height="630"></p>
+<p><img alt="Laboratorio de router-on-a-stick: R1 con las subinterfaces Gi0/0.10 para la VLAN 10 y Gi0/0.20 para la VLAN 20, unido por una troncal 802.1Q desde Gi0/0 a SW1 Gi0/1; PC1 192.168.10.10 en SW1 Gi0/2 (VLAN 10) y PC2 192.168.20.10 en SW1 Gi0/3 (VLAN 20), cada una con puerta de enlace .1" loading="lazy" src="/assets/img/posts/configuracion-de-inter-vlan-routing/laboratorio.jpg" width="1344" height="756"></p>
 
 <h2>El laboratorio</h2>
 <ul>

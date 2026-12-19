@@ -10,12 +10,11 @@
     d.addEventListener('keydown',function(e){if(e.key==='Escape'){nw.classList.remove('open');mt.setAttribute('aria-expanded','false');}});
   }
   /* Submenu Otros e idioma */
-  [$('cm-more'),$('cm-lang')].forEach(function(L){
+  [$('cm-more')].forEach(function(L){
     if(!L) return; var b=L.querySelector('button');
     b.addEventListener('click',function(e){e.stopPropagation();var o=L.classList.toggle('open');b.setAttribute('aria-expanded',o?'true':'false');});
     d.addEventListener('click',function(){L.classList.remove('open');b.setAttribute('aria-expanded','false');});
   });
-  var en=$('cm-en'); if(en){ en.href='https://translate.google.com/translate?sl=es&tl=en&u='+encodeURIComponent(location.href); }
 
   /* Tema claro / oscuro / sistema */
   (function(){

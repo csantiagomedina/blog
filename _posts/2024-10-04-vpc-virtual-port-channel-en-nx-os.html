@@ -6,15 +6,15 @@ last_modified_at: 2026-12-19 00:00:00 -0400
 permalink: /2024/10/vpc-virtual-port-channel-en-nx-os.html
 description: "Cómo hacer que dos Nexus se vean como uno solo para un switch de acceso: dominio vPC, peer-keepalive, peer-link, vPC hacia abajo y verificación de consistencia."
 labels: ["Redes"]
-image: "/assets/img/posts/vpc-virtual-port-channel-en-nx-os/topologia.png"
-thumb: "/assets/img/posts/vpc-virtual-port-channel-en-nx-os/topologia.png"
+image: "/assets/img/posts/vpc-virtual-port-channel-en-nx-os/laboratorio.jpg"
+thumb: "/assets/img/posts/vpc-virtual-port-channel-en-nx-os/laboratorio.jpg"
 snippet: "Con vPC, un switch de acceso conecta un cable a cada Nexus y los ve como un solo port-channel. Usa los dos enlaces a la vez, sin bloqueos de Spanning Tree, y sigue funcionando si un Nexus se cae."
 ---
 {% raw %}
 <p>En un datacenter quieres que cada switch de acceso tenga dos uplinks, uno a cada switch de distribución, para sobrevivir a la caída de uno. Sin nada especial, Spanning Tree bloquea uno de los dos y pierdes la mitad del ancho de banda. Un port-channel normal no sirve, porque sus miembros tienen que terminar en el mismo switch.</p>
 <p><b>vPC (virtual Port-Channel)</b> resuelve eso en los Nexus. Dos Nexus se coordinan para que, hacia abajo, parezcan un solo switch. El equipo de acceso arma un port-channel corriente con un cable a cada Nexus, usa los dos a la vez y Spanning Tree no bloquea nada.</p>
 
-<p><img alt="Topología del laboratorio de vPC: N9K-1 y N9K-2 unidos por el peer-link Po1 en Eth1/49 y Eth1/50, y SW-ACC conectado a ambos con el port-channel 20" loading="lazy" src="/assets/img/posts/vpc-virtual-port-channel-en-nx-os/topologia.png" width="1200" height="630"></p>
+<p><img alt="Laboratorio de vPC en Nexus 9000: N9K-1 primario con mgmt0 10.0.0.1 y N9K-2 secundario con 10.0.0.2, vPC domain 10, peer-link Po1 por Eth1/49 y Eth1/50 y keepalive por mgmt0; cada Nexus conecta su Eth1/1 a SW-ACC (Gi0/1 y Gi0/2) en el vPC 20 con LACP, que en SW-ACC es el Po20" loading="lazy" src="/assets/img/posts/vpc-virtual-port-channel-en-nx-os/laboratorio.jpg" width="1344" height="756"></p>
 
 <h2>Las piezas de un vPC</h2>
 <ul>
